@@ -671,7 +671,16 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
   }
 
   Future<void> _handleSubmit([String? quickReply]) async {
-    var replyText = quickReply ?? _controller.text.trim();
+    final inputText = _controller.text.trim();
+    var replyText = quickReply ?? inputText;
+    var inputConsumed = quickReply == null;
+    // work_report 确认：点击快捷按钮时，把输入框内容放在快捷文本前面
+    if (quickReply != null &&
+        widget.message.type == MessageType.task &&
+        inputText.isNotEmpty) {
+      replyText = '$inputText\n$quickReply';
+      inputConsumed = true;
+    }
     // If input is empty and no attachments, use default reply text
     if (replyText.isEmpty && _attachments.isEmpty) {
       replyText = 'Confirmed. Task completed. Standby.';
@@ -704,8 +713,8 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
 
       if (!mounted) return;
 
-      // Clear the text field if it was a manual input (not quick reply)
-      if (quickReply == null) {
+      // Clear the text field if its content was consumed by this send
+      if (inputConsumed) {
         _controller.clear();
       }
       // Clear attachments after successful send

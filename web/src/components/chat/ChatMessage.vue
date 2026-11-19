@@ -263,8 +263,9 @@ const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 const chatStore = useChatStore();
 
+const defaultConfirmText = '任务已确认';
 const replyText = ref('');
-const confirmText = ref('任务已确认');
+const confirmText = ref(defaultConfirmText);
 
 /**
  * Report user activity to the server so it restarts this request's inactivity
@@ -301,12 +302,19 @@ function submitQuickReply(quickText: string) {
 function submitConfirm() {
   onForceActivity();
   emit('confirm', props.message.id, confirmText.value.trim() || undefined);
-  confirmText.value = '任务已确认';
+  confirmText.value = defaultConfirmText;
 }
 
 function submitQuickConfirm(quickText: string) {
   onForceActivity();
-  emit('confirm', props.message.id, quickText);
+  // 输入框有用户填写的内容（非默认文本）时，放在快捷文本前面
+  const typed = confirmText.value.trim();
+  if (typed && typed !== defaultConfirmText) {
+    emit('confirm', props.message.id, `${typed}\n${quickText}`);
+    confirmText.value = defaultConfirmText;
+  } else {
+    emit('confirm', props.message.id, quickText);
+  }
 }
 
 function formatTime(date: Date): string {
