@@ -44,6 +44,10 @@ type Config struct {
 
 const defaultWorkReportTimeout = 300 // 5 minutes (in seconds)
 
+// minWorkReportTimeout floors a caller-provided timeout: a model that passes
+// a few seconds would let the report expire before the user can read it.
+const minWorkReportTimeout = 30
+
 func getWorkReportTimeout() int {
 	if config.WorkReportTimeout > 0 {
 		return config.WorkReportTimeout
@@ -472,8 +476,13 @@ func workReportHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 
 	maxTimeout := getWorkReportTimeout()
 	timeout, err := request.RequireInt("timeout")
-	if err != nil || timeout <= 0 || timeout > maxTimeout {
+	if err != nil || timeout <= 0 {
 		timeout = maxTimeout
+	} else {
+		// Clamp into [minWorkReportTimeout, maxTimeout]: the floor keeps a
+		// tiny caller-provided value from expiring the report within
+		// seconds, while the configured value stays the ceiling.
+		timeout = min(max(timeout, minWorkReportTimeout), maxTimeout)
 	}
 
 	// Get optional agent_name and reasoning_model_name

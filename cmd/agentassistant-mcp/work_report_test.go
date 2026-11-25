@@ -268,6 +268,54 @@ func TestWorkReportHandler_CustomConfigTimeoutAndCapping(t *testing.T) {
 	}
 }
 
+func TestWorkReportHandler_TinyTimeoutRaisedToFloor(t *testing.T) {
+	origClient := client
+	origConfig := config
+	defer func() {
+		client = origClient
+		config = origConfig
+	}()
+
+	config = Config{
+		AgentAssistantServerToken: "test-token",
+		WorkReportTimeout:         300,
+	}
+
+	var capturedTimeout int32
+	client = &mockAgentAssistClient{
+		workReportFunc: func(ctx context.Context, req *connect.Request[agentassistproto.WorkReportRequest]) (*connect.Response[agentassistproto.WorkReportResponse], error) {
+			capturedTimeout = req.Msg.Request.Timeout
+			return &connect.Response[agentassistproto.WorkReportResponse]{
+				Msg: &agentassistproto.WorkReportResponse{
+					ID: req.Msg.ID,
+					Contents: []*agentassistproto.McpResultContent{
+						{Type: 1, Text: &agentassistproto.TextContent{Type: "text", Text: "ok"}},
+					},
+				},
+			}, nil
+		},
+	}
+
+	// A model that passes a few-second timeout must not let the report
+	// expire before the user can read it: 3s is raised to the 30s floor.
+	req := makeCallToolRequest("work_report", map[string]any{
+		"project_directory": "/tmp/test",
+		"summary":           "Done task",
+		"timeout":           3,
+	})
+
+	res, err := workReportHandler(context.Background(), req)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if res.IsError {
+		t.Fatalf("res.IsError = true, want false")
+	}
+	if capturedTimeout != 30 {
+		t.Fatalf("capturedTimeout = %d, want 30", capturedTimeout)
+	}
+}
+
 func TestWorkReportHandler_NonTimeoutError(t *testing.T) {
 	origClient := client
 	origConfig := config

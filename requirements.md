@@ -121,7 +121,7 @@ Agent Assistant 提供两个主要的 MCP 工具：
 
 - `project_directory` (必需)：当前项目目录路径
 - `summary` (必需)：任务完成摘要
-- `timeout` (可选)：无用户活动超时（秒），默认为 300 秒，重置语义与 ask_question 相同
+- `timeout` (可选)：无用户活动超时（秒），默认为 300 秒，最小 30 秒（更小的值会被提升为 30），重置语义与 ask_question 相同
 
 **返回：**
 
