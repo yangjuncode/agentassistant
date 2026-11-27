@@ -2,7 +2,7 @@ name: agentassistant
 description: "Agent Assistant Flutter Client - Mobile client for AI agent communication"
 publish_to: 'none'
 
-version: 1.19.11+2011
+version: 1.19.12+2012
 
 environment:
   sdk: ^3.5.0
@@ -14,7 +14,7 @@ dependencies:
     sdk: flutter
 
   # UI and Material Design
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   material_color_utilities: any
 
   # State Management
@@ -25,7 +25,7 @@ dependencies:
   http: ^1.2.2
 
   # Protobuf
-  protobuf: ^4.1.0
+  protobuf: ^6.1.0
   fixnum: ^1.1.0
 
   # Storage and Persistence
@@ -39,7 +39,7 @@ dependencies:
   url_launcher: ^6.3.1
 
   # Media and Content
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.0.7
   audioplayers: ^6.1.0
   flutter_markdown_plus: ^1.0.7
 
@@ -47,19 +47,19 @@ dependencies:
   logger: ^2.4.0
 
   # App Info
-  package_info_plus: ^8.0.2
+  package_info_plus: ^10.2.2
 
   # Desktop Window Management
-  window_manager: ^0.3.9
-  tray_manager: ^0.5.1
+  window_manager: ^0.7.1
+  tray_manager: ^0.9.1
 
   local_notifier: ^0.1.6
 
   # Clipboard and Drag-Drop
-  pasteboard: ^0.3.0
-  desktop_drop: ^0.4.4
-  file_picker: ^10.3.8
-  mime: ^1.0.0
+  pasteboard: ^0.6.2
+  desktop_drop: ^0.8.4
+  file_picker: ^13.4.1
+  mime: ^2.1.0
 
   # Glob pattern matching (gitignore style)
   glob: ^2.1.2
@@ -75,7 +75,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

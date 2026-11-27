@@ -145,19 +145,7 @@ class AttachmentService {
   static Future<AttachmentItem?> loadFromPlatformFile(
       PlatformFile platformFile) async {
     try {
-      Uint8List? bytes;
-
-      if (platformFile.bytes != null) {
-        bytes = platformFile.bytes!;
-      } else if (platformFile.path != null) {
-        final file = File(platformFile.path!);
-        bytes = await file.readAsBytes();
-      }
-
-      if (bytes == null) {
-        // debugPrint('Could not read file bytes');
-        return null;
-      }
+      final bytes = await platformFile.readAsBytes();
 
       final base64Data = base64Encode(bytes);
       final mimeType = lookupMimeType(
@@ -215,18 +203,20 @@ class AttachmentService {
   static Future<List<AttachmentItem>> pickFiles(
       {bool allowMultiple = true}) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: allowMultiple,
-        type: FileType.any,
-        withData: true,
-      );
+      final List<PlatformFile> files;
+      if (allowMultiple) {
+        files = await FilePicker.pickFiles(type: FileType.any);
+      } else {
+        final file = await FilePicker.pickFile(type: FileType.any);
+        files = file != null ? [file] : const [];
+      }
 
-      if (result == null || result.files.isEmpty) {
+      if (files.isEmpty) {
         return [];
       }
 
       final attachments = <AttachmentItem>[];
-      for (final file in result.files) {
+      for (final file in files) {
         final attachment = await loadFromPlatformFile(file);
         if (attachment != null) {
           attachments.add(attachment);
@@ -244,18 +234,20 @@ class AttachmentService {
   static Future<List<AttachmentItem>> pickImages(
       {bool allowMultiple = true}) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: allowMultiple,
-        type: FileType.image,
-        withData: true,
-      );
+      final List<PlatformFile> files;
+      if (allowMultiple) {
+        files = await FilePicker.pickFiles(type: FileType.image);
+      } else {
+        final file = await FilePicker.pickFile(type: FileType.image);
+        files = file != null ? [file] : const [];
+      }
 
-      if (result == null || result.files.isEmpty) {
+      if (files.isEmpty) {
         return [];
       }
 
       final attachments = <AttachmentItem>[];
-      for (final file in result.files) {
+      for (final file in files) {
         final attachment = await loadFromPlatformFile(file);
         if (attachment != null) {
           attachments.add(attachment);

@@ -4,10 +4,11 @@ import 'dart:io';
 import 'package:logger/logger.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:window_manager/window_manager.dart';
+
+import 'window_service.dart';
 
 /// Manages system tray icon, tooltip, context menu and blinking state
-class TrayService with TrayListener {
+class TrayService {
   static final TrayService _instance = TrayService._internal();
   factory TrayService() => _instance;
   TrayService._internal();
@@ -21,6 +22,13 @@ class TrayService with TrayListener {
 
   Timer? _blinkTimer;
   bool _blinkOn = false;
+
+  TrayIcon? _trayIcon;
+  Image? _currentIcon;
+  Menu? _contextMenu;
+  final List<MenuItem> _menuItems = [];
+  final List<(MenuItem, ListenerId)> _menuItemListeners = [];
+  ListenerId? _trayListenerId;
 
   // Icon asset paths
   static const String _iconGreenPng = 'assets/tray/green.png';
@@ -52,7 +60,25 @@ class TrayService with TrayListener {
         _logger.w('Failed to setup local_notifier: $e');
       }
 
-      trayManager.addListener(this);
+      if (!TrayManager.instance.isSupported()) {
+        _logger.w('System tray is not supported on this platform');
+        return;
+      }
+
+      final trayIcon = TrayIcon.create();
+      if (trayIcon == null) {
+        _logger.w('Failed to create native tray icon');
+        return;
+      }
+      _trayIcon = trayIcon;
+
+      _trayListenerId = trayIcon.addListener((event) {
+        if (event is TrayIconClickedEvent) {
+          // Open context menu on left-click
+          _trayIcon?.openContextMenu();
+        }
+      });
+
       await _applyIcon();
       await _setToolTip('AgentAssistant-flutter');
       await _setupContextMenu();
@@ -88,8 +114,15 @@ class TrayService with TrayListener {
     if (!_initialized) return;
     try {
       _cancelBlink();
-      trayManager.removeListener(this);
-      await trayManager.destroy();
+      if (_trayListenerId != null) {
+        _trayIcon?.removeListener(_trayListenerId!);
+        _trayListenerId = null;
+      }
+      _disposeContextMenu();
+      _currentIcon?.dispose();
+      _currentIcon = null;
+      _trayIcon?.dispose();
+      _trayIcon = null;
       _initialized = false;
     } catch (e) {
       _logger.w('Error disposing tray: $e');
@@ -122,22 +155,6 @@ class TrayService with TrayListener {
     await setPendingCount(0);
   }
 
-  // TrayListener events
-  @override
-  void onTrayIconMouseDown() {
-    // Show window on left-click
-    trayManager.popUpContextMenu();
-  }
-
-  @override
-  void onTrayMenuItemClick(MenuItem menuItem) {
-    if (menuItem.key == 'show_window') {
-      _showMainWindow();
-    } else if (menuItem.key == 'exit_app') {
-      _exitApp();
-    }
-  }
-
   // Internal helpers
   String _tooltipText() {
     final status = _connected ? 'Connected' : 'Disconnected';
@@ -145,8 +162,25 @@ class TrayService with TrayListener {
     return 'AgentAssistant-flutter ($status)$pending';
   }
 
+  void _setIconPath(String iconPath) {
+    final trayIcon = _trayIcon;
+    if (trayIcon == null) return;
+
+    final icon = ImageAsset.fromAsset(iconPath);
+    if (icon == null) {
+      _logger.w('Unable to load tray icon asset: $iconPath');
+      return;
+    }
+
+    trayIcon
+      ..icon = icon
+      ..setVisible(true);
+    _currentIcon?.dispose();
+    _currentIcon = icon;
+  }
+
   Future<void> _applyIcon() async {
-    if (!isDesktop) return;
+    if (!isDesktop || _trayIcon == null) return;
     final bool blinking = _pendingCount > 0;
     final bool isWin = Platform.isWindows;
 
@@ -162,14 +196,14 @@ class TrayService with TrayListener {
     }
 
     try {
-      await trayManager.setIcon(iconPath);
+      _setIconPath(iconPath);
     } catch (e) {
       _logger.w('setIcon failed for $iconPath: $e');
     }
   }
 
   void _startBlink() {
-    if (!isDesktop) return;
+    if (!isDesktop || _trayIcon == null) return;
     if (_blinkTimer != null) return;
     _blinkTimer = Timer.periodic(const Duration(milliseconds: 700), (_) async {
       _blinkOn = !_blinkOn;
@@ -183,7 +217,7 @@ class TrayService with TrayListener {
           final iconPath = _connected
               ? (isWin ? _iconGreenIco : _iconGreenPng)
               : (isWin ? _iconRedIco : _iconRedPng);
-          await trayManager.setIcon(iconPath);
+          _setIconPath(iconPath);
         }
       } catch (e) {
         _logger.w('Blink toggle failed: $e');
@@ -199,45 +233,89 @@ class TrayService with TrayListener {
 
   Future<void> _setToolTip(String text) async {
     try {
-      // setToolTip is not supported on Linux by tray_manager (no-op)
-      await trayManager.setToolTip(text);
+      _trayIcon?.setTooltip(text);
     } catch (_) {}
   }
 
+  void _disposeContextMenu() {
+    for (final (item, listenerId) in _menuItemListeners) {
+      item.removeListener(listenerId);
+    }
+    _menuItemListeners.clear();
+    for (final item in _menuItems) {
+      item.dispose();
+    }
+    _menuItems.clear();
+    _contextMenu?.dispose();
+    _contextMenu = null;
+  }
+
   Future<void> _setupContextMenu() async {
+    final trayIcon = _trayIcon;
+    if (trayIcon == null) return;
+
     try {
-      final menu = Menu(items: [
-        MenuItem(key: 'show_window', label: 'Show Window'),
-        MenuItem.separator(),
-        MenuItem(key: 'exit_app', label: 'Exit App'),
-      ]);
-      await trayManager.setContextMenu(menu);
+      _disposeContextMenu();
+
+      final menu = Menu.create();
+      if (menu == null) {
+        _logger.w('Failed to create tray context menu');
+        return;
+      }
+
+      final showItem = MenuItem.createWithLabelAndType(
+        'Show Window',
+        MenuItemType.normal,
+      );
+      if (showItem != null) {
+        final listenerId = showItem.addListener((event) {
+          if (event is MenuItemClickedEvent) {
+            _showMainWindow();
+          }
+        });
+        _menuItems.add(showItem);
+        _menuItemListeners.add((showItem, listenerId));
+        menu.addItem(showItem);
+      }
+
+      menu.addSeparator();
+
+      final exitItem = MenuItem.createWithLabelAndType(
+        'Exit App',
+        MenuItemType.normal,
+      );
+      if (exitItem != null) {
+        final listenerId = exitItem.addListener((event) {
+          if (event is MenuItemClickedEvent) {
+            _exitApp();
+          }
+        });
+        _menuItems.add(exitItem);
+        _menuItemListeners.add((exitItem, listenerId));
+        menu.addItem(exitItem);
+      }
+
+      trayIcon.setContextMenu(menu);
+      if (Platform.isLinux) {
+        // Linux panels display the exported menu themselves when a trigger is set.
+        trayIcon.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
+      }
+      _contextMenu = menu;
     } catch (e) {
       _logger.w('Failed to set context menu: $e');
     }
   }
 
   Future<void> _showMainWindow() async {
-    try {
-      // Bring window to front
-      if (await windowManager.isMinimized()) {
-        await windowManager.restore();
-      }
-      if (!await windowManager.isVisible()) {
-        await windowManager.show();
-      }
-      await windowManager.focus();
-    } catch (e) {
-      _logger.w('Failed to show main window: $e');
-    }
+    await WindowService().showAndFocus();
   }
 
   void _exitApp() {
     _cancelBlink();
-    // Use windowManager.close() to trigger the native window-close sequence,
+    // Use WindowService.closeWindow() to trigger the native window-close sequence,
     // which we've hooked in C++ to exit cleanly without core dump.
     if (isDesktop) {
-      windowManager.close();
+      WindowService().closeWindow();
     }
   }
 }

@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
 
 import 'dart:async' as $async;
 import 'dart:core' as $core;
@@ -29,7 +29,7 @@ class TextContent extends $pb.GeneratedMessage {
     $core.String? type,
     $core.String? text,
   }) {
-    final result = create();
+    final result = TextContent._();
     if (type != null) result.type = type;
     if (text != null) result.text = text;
     return result;
@@ -39,22 +39,22 @@ class TextContent extends $pb.GeneratedMessage {
 
   factory TextContent.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      TextContent()..mergeFromBuffer(data, registry);
   factory TextContent.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      TextContent()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'TextContent',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: TextContent.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'type')
     ..aOS(2, _omitFieldNames ? '' : 'text')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  TextContent clone() => TextContent()..mergeFromMessage(this);
+  TextContent clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   TextContent copyWith(void Function(TextContent) updates) =>
       super.copyWith((message) => updates(message as TextContent))
@@ -64,13 +64,15 @@ class TextContent extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TextContent() / TextContent.new instead')
   static TextContent create() => TextContent._();
+  static $pb.GeneratedMessage $_createMessage() => TextContent._();
   @$core.override
-  TextContent createEmptyInstance() => create();
-  static $pb.PbList<TextContent> createRepeated() => $pb.PbList<TextContent>();
+  TextContent createEmptyInstance() => TextContent._();
   @$core.pragma('dart2js:noInline')
-  static TextContent getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TextContent>(create);
+  static TextContent getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TextContent>(
+          TextContent.$_createMessage);
   static TextContent? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -100,7 +102,7 @@ class ImageContent extends $pb.GeneratedMessage {
     $core.String? data,
     $core.String? mimeType,
   }) {
-    final result = create();
+    final result = ImageContent._();
     if (type != null) result.type = type;
     if (data != null) result.data = data;
     if (mimeType != null) result.mimeType = mimeType;
@@ -111,23 +113,23 @@ class ImageContent extends $pb.GeneratedMessage {
 
   factory ImageContent.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ImageContent()..mergeFromBuffer(data, registry);
   factory ImageContent.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ImageContent()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ImageContent',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ImageContent.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'type')
     ..aOS(2, _omitFieldNames ? '' : 'data')
     ..aOS(3, _omitFieldNames ? '' : 'mimeType')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ImageContent clone() => ImageContent()..mergeFromMessage(this);
+  ImageContent clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ImageContent copyWith(void Function(ImageContent) updates) =>
       super.copyWith((message) => updates(message as ImageContent))
@@ -137,14 +139,15 @@ class ImageContent extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ImageContent() / ImageContent.new instead')
   static ImageContent create() => ImageContent._();
+  static $pb.GeneratedMessage $_createMessage() => ImageContent._();
   @$core.override
-  ImageContent createEmptyInstance() => create();
-  static $pb.PbList<ImageContent> createRepeated() =>
-      $pb.PbList<ImageContent>();
+  ImageContent createEmptyInstance() => ImageContent._();
   @$core.pragma('dart2js:noInline')
-  static ImageContent getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ImageContent>(create);
+  static ImageContent getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ImageContent>(
+          ImageContent.$_createMessage);
   static ImageContent? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -183,7 +186,7 @@ class AudioContent extends $pb.GeneratedMessage {
     $core.String? data,
     $core.String? mimeType,
   }) {
-    final result = create();
+    final result = AudioContent._();
     if (type != null) result.type = type;
     if (data != null) result.data = data;
     if (mimeType != null) result.mimeType = mimeType;
@@ -194,23 +197,23 @@ class AudioContent extends $pb.GeneratedMessage {
 
   factory AudioContent.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      AudioContent()..mergeFromBuffer(data, registry);
   factory AudioContent.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      AudioContent()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AudioContent',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: AudioContent.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'type')
     ..aOS(2, _omitFieldNames ? '' : 'data')
     ..aOS(3, _omitFieldNames ? '' : 'mimeType')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  AudioContent clone() => AudioContent()..mergeFromMessage(this);
+  AudioContent clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AudioContent copyWith(void Function(AudioContent) updates) =>
       super.copyWith((message) => updates(message as AudioContent))
@@ -220,14 +223,15 @@ class AudioContent extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AudioContent() / AudioContent.new instead')
   static AudioContent create() => AudioContent._();
+  static $pb.GeneratedMessage $_createMessage() => AudioContent._();
   @$core.override
-  AudioContent createEmptyInstance() => create();
-  static $pb.PbList<AudioContent> createRepeated() =>
-      $pb.PbList<AudioContent>();
+  AudioContent createEmptyInstance() => AudioContent._();
   @$core.pragma('dart2js:noInline')
-  static AudioContent getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AudioContent>(create);
+  static AudioContent getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AudioContent>(
+          AudioContent.$_createMessage);
   static AudioContent? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -267,7 +271,7 @@ class EmbeddedResource extends $pb.GeneratedMessage {
     $core.String? mimeType,
     $core.List<$core.int>? data,
   }) {
-    final result = create();
+    final result = EmbeddedResource._();
     if (type != null) result.type = type;
     if (uri != null) result.uri = uri;
     if (mimeType != null) result.mimeType = mimeType;
@@ -279,16 +283,16 @@ class EmbeddedResource extends $pb.GeneratedMessage {
 
   factory EmbeddedResource.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      EmbeddedResource()..mergeFromBuffer(data, registry);
   factory EmbeddedResource.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      EmbeddedResource()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'EmbeddedResource',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: EmbeddedResource.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'type')
     ..aOS(2, _omitFieldNames ? '' : 'uri')
     ..aOS(3, _omitFieldNames ? '' : 'mimeType')
@@ -297,7 +301,7 @@ class EmbeddedResource extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  EmbeddedResource clone() => EmbeddedResource()..mergeFromMessage(this);
+  EmbeddedResource clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   EmbeddedResource copyWith(void Function(EmbeddedResource) updates) =>
       super.copyWith((message) => updates(message as EmbeddedResource))
@@ -307,14 +311,15 @@ class EmbeddedResource extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use EmbeddedResource() / EmbeddedResource.new instead')
   static EmbeddedResource create() => EmbeddedResource._();
+  static $pb.GeneratedMessage $_createMessage() => EmbeddedResource._();
   @$core.override
-  EmbeddedResource createEmptyInstance() => create();
-  static $pb.PbList<EmbeddedResource> createRepeated() =>
-      $pb.PbList<EmbeddedResource>();
+  EmbeddedResource createEmptyInstance() => EmbeddedResource._();
   @$core.pragma('dart2js:noInline')
-  static EmbeddedResource getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<EmbeddedResource>(create);
+  static EmbeddedResource getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EmbeddedResource>(
+          EmbeddedResource.$_createMessage);
   static EmbeddedResource? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -362,7 +367,7 @@ class McpResultContent extends $pb.GeneratedMessage {
     AudioContent? audio,
     EmbeddedResource? embeddedResource,
   }) {
-    final result = create();
+    final result = McpResultContent._();
     if (type != null) result.type = type;
     if (text != null) result.text = text;
     if (image != null) result.image = image;
@@ -375,29 +380,29 @@ class McpResultContent extends $pb.GeneratedMessage {
 
   factory McpResultContent.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpResultContent()..mergeFromBuffer(data, registry);
   factory McpResultContent.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpResultContent()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpResultContent',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
-    ..a<$core.int>(1, _omitFieldNames ? '' : 'type', $pb.PbFieldType.O3)
+      createEmptyInstance: McpResultContent.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'type')
     ..aOM<TextContent>(2, _omitFieldNames ? '' : 'text',
-        subBuilder: TextContent.create)
+        subBuilder: TextContent.$_createMessage)
     ..aOM<ImageContent>(3, _omitFieldNames ? '' : 'image',
-        subBuilder: ImageContent.create)
+        subBuilder: ImageContent.$_createMessage)
     ..aOM<AudioContent>(4, _omitFieldNames ? '' : 'audio',
-        subBuilder: AudioContent.create)
+        subBuilder: AudioContent.$_createMessage)
     ..aOM<EmbeddedResource>(5, _omitFieldNames ? '' : 'embeddedResource',
-        subBuilder: EmbeddedResource.create)
+        subBuilder: EmbeddedResource.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpResultContent clone() => McpResultContent()..mergeFromMessage(this);
+  McpResultContent clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpResultContent copyWith(void Function(McpResultContent) updates) =>
       super.copyWith((message) => updates(message as McpResultContent))
@@ -407,14 +412,15 @@ class McpResultContent extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use McpResultContent() / McpResultContent.new instead')
   static McpResultContent create() => McpResultContent._();
+  static $pb.GeneratedMessage $_createMessage() => McpResultContent._();
   @$core.override
-  McpResultContent createEmptyInstance() => create();
-  static $pb.PbList<McpResultContent> createRepeated() =>
-      $pb.PbList<McpResultContent>();
+  McpResultContent createEmptyInstance() => McpResultContent._();
   @$core.pragma('dart2js:noInline')
-  static McpResultContent getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpResultContent>(create);
+  static McpResultContent getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<McpResultContent>(
+          McpResultContent.$_createMessage);
   static McpResultContent? _defaultInstance;
 
   /// content type
@@ -481,26 +487,26 @@ class McpResultContent extends $pb.GeneratedMessage {
 }
 
 class MsgEmpty extends $pb.GeneratedMessage {
-  factory MsgEmpty() => create();
+  factory MsgEmpty() => MsgEmpty._();
 
   MsgEmpty._();
 
   factory MsgEmpty.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      MsgEmpty()..mergeFromBuffer(data, registry);
   factory MsgEmpty.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      MsgEmpty()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'MsgEmpty',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: MsgEmpty.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  MsgEmpty clone() => MsgEmpty()..mergeFromMessage(this);
+  MsgEmpty clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   MsgEmpty copyWith(void Function(MsgEmpty) updates) =>
       super.copyWith((message) => updates(message as MsgEmpty)) as MsgEmpty;
@@ -509,13 +515,14 @@ class MsgEmpty extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MsgEmpty() / MsgEmpty.new instead')
   static MsgEmpty create() => MsgEmpty._();
+  static $pb.GeneratedMessage $_createMessage() => MsgEmpty._();
   @$core.override
-  MsgEmpty createEmptyInstance() => create();
-  static $pb.PbList<MsgEmpty> createRepeated() => $pb.PbList<MsgEmpty>();
+  MsgEmpty createEmptyInstance() => MsgEmpty._();
   @$core.pragma('dart2js:noInline')
-  static MsgEmpty getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MsgEmpty>(create);
+  static MsgEmpty getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MsgEmpty>(MsgEmpty.$_createMessage);
   static MsgEmpty? _defaultInstance;
 }
 
@@ -524,7 +531,7 @@ class Option extends $pb.GeneratedMessage {
     $core.String? label,
     $core.String? description,
   }) {
-    final result = create();
+    final result = Option._();
     if (label != null) result.label = label;
     if (description != null) result.description = description;
     return result;
@@ -534,22 +541,22 @@ class Option extends $pb.GeneratedMessage {
 
   factory Option.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Option()..mergeFromBuffer(data, registry);
   factory Option.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Option()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Option',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: Option.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'label')
     ..aOS(2, _omitFieldNames ? '' : 'description')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Option clone() => Option()..mergeFromMessage(this);
+  Option clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Option copyWith(void Function(Option) updates) =>
       super.copyWith((message) => updates(message as Option)) as Option;
@@ -558,13 +565,14 @@ class Option extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Option() / Option.new instead')
   static Option create() => Option._();
+  static $pb.GeneratedMessage $_createMessage() => Option._();
   @$core.override
-  Option createEmptyInstance() => create();
-  static $pb.PbList<Option> createRepeated() => $pb.PbList<Option>();
+  Option createEmptyInstance() => Option._();
   @$core.pragma('dart2js:noInline')
-  static Option getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Option>(create);
+  static Option getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Option>(Option.$_createMessage);
   static Option? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -594,7 +602,7 @@ class Question extends $pb.GeneratedMessage {
     $core.bool? multiple,
     $core.bool? custom,
   }) {
-    final result = create();
+    final result = Question._();
     if (question != null) result.question = question;
     if (header != null) result.header = header;
     if (options != null) result.options.addAll(options);
@@ -607,26 +615,26 @@ class Question extends $pb.GeneratedMessage {
 
   factory Question.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Question()..mergeFromBuffer(data, registry);
   factory Question.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Question()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Question',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: Question.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'question')
     ..aOS(2, _omitFieldNames ? '' : 'header')
-    ..pc<Option>(3, _omitFieldNames ? '' : 'options', $pb.PbFieldType.PM,
-        subBuilder: Option.create)
+    ..pPM<Option>(3, _omitFieldNames ? '' : 'options',
+        subBuilder: Option.$_createMessage)
     ..aOB(4, _omitFieldNames ? '' : 'multiple')
     ..aOB(5, _omitFieldNames ? '' : 'custom')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  Question clone() => Question()..mergeFromMessage(this);
+  Question clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   Question copyWith(void Function(Question) updates) =>
       super.copyWith((message) => updates(message as Question)) as Question;
@@ -635,13 +643,14 @@ class Question extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Question() / Question.new instead')
   static Question create() => Question._();
+  static $pb.GeneratedMessage $_createMessage() => Question._();
   @$core.override
-  Question createEmptyInstance() => create();
-  static $pb.PbList<Question> createRepeated() => $pb.PbList<Question>();
+  Question createEmptyInstance() => Question._();
   @$core.pragma('dart2js:noInline')
-  static Question getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Question>(create);
+  static Question getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Question>(Question.$_createMessage);
   static Question? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -694,7 +703,7 @@ class McpAskQuestionRequest extends $pb.GeneratedMessage {
     $core.String? mcpClientName,
     $core.Iterable<Question>? questions,
   }) {
-    final result = create();
+    final result = McpAskQuestionRequest._();
     if (projectDirectory != null) result.projectDirectory = projectDirectory;
     if (question != null) result.question = question;
     if (timeout != null) result.timeout = timeout;
@@ -710,32 +719,30 @@ class McpAskQuestionRequest extends $pb.GeneratedMessage {
 
   factory McpAskQuestionRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpAskQuestionRequest()..mergeFromBuffer(data, registry);
   factory McpAskQuestionRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpAskQuestionRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpAskQuestionRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpAskQuestionRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ProjectDirectory',
         protoName: 'ProjectDirectory')
     ..aOS(2, _omitFieldNames ? '' : 'Question', protoName: 'Question')
-    ..a<$core.int>(3, _omitFieldNames ? '' : 'Timeout', $pb.PbFieldType.O3,
-        protoName: 'Timeout')
+    ..aI(3, _omitFieldNames ? '' : 'Timeout', protoName: 'Timeout')
     ..aOS(4, _omitFieldNames ? '' : 'AgentName', protoName: 'AgentName')
     ..aOS(5, _omitFieldNames ? '' : 'ReasoningModelName',
         protoName: 'ReasoningModelName')
     ..aOS(6, _omitFieldNames ? '' : 'McpClientName', protoName: 'McpClientName')
-    ..pc<Question>(7, _omitFieldNames ? '' : 'Questions', $pb.PbFieldType.PM,
-        protoName: 'Questions', subBuilder: Question.create)
+    ..pPM<Question>(7, _omitFieldNames ? '' : 'Questions',
+        protoName: 'Questions', subBuilder: Question.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpAskQuestionRequest clone() =>
-      McpAskQuestionRequest()..mergeFromMessage(this);
+  McpAskQuestionRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpAskQuestionRequest copyWith(
           void Function(McpAskQuestionRequest) updates) =>
@@ -746,14 +753,16 @@ class McpAskQuestionRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use McpAskQuestionRequest() / McpAskQuestionRequest.new instead')
   static McpAskQuestionRequest create() => McpAskQuestionRequest._();
+  static $pb.GeneratedMessage $_createMessage() => McpAskQuestionRequest._();
   @$core.override
-  McpAskQuestionRequest createEmptyInstance() => create();
-  static $pb.PbList<McpAskQuestionRequest> createRepeated() =>
-      $pb.PbList<McpAskQuestionRequest>();
+  McpAskQuestionRequest createEmptyInstance() => McpAskQuestionRequest._();
   @$core.pragma('dart2js:noInline')
   static McpAskQuestionRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpAskQuestionRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpAskQuestionRequest>(
+          McpAskQuestionRequest.$_createMessage);
   static McpAskQuestionRequest? _defaultInstance;
 
   /// current project directory
@@ -835,7 +844,7 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
     $fixnum.Int64? timestamp,
     $core.String? sessionId,
   }) {
-    final result = create();
+    final result = AskQuestionRequest._();
     if (iD != null) result.iD = iD;
     if (userToken != null) result.userToken = userToken;
     if (request != null) result.request = request;
@@ -848,26 +857,26 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
 
   factory AskQuestionRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      AskQuestionRequest()..mergeFromBuffer(data, registry);
   factory AskQuestionRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      AskQuestionRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AskQuestionRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: AskQuestionRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ID', protoName: 'ID')
     ..aOS(2, _omitFieldNames ? '' : 'UserToken', protoName: 'UserToken')
     ..aOM<McpAskQuestionRequest>(3, _omitFieldNames ? '' : 'Request',
-        protoName: 'Request', subBuilder: McpAskQuestionRequest.create)
+        protoName: 'Request', subBuilder: McpAskQuestionRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..aOS(5, _omitFieldNames ? '' : 'SessionId', protoName: 'SessionId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  AskQuestionRequest clone() => AskQuestionRequest()..mergeFromMessage(this);
+  AskQuestionRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AskQuestionRequest copyWith(void Function(AskQuestionRequest) updates) =>
       super.copyWith((message) => updates(message as AskQuestionRequest))
@@ -877,14 +886,15 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AskQuestionRequest() / AskQuestionRequest.new instead')
   static AskQuestionRequest create() => AskQuestionRequest._();
+  static $pb.GeneratedMessage $_createMessage() => AskQuestionRequest._();
   @$core.override
-  AskQuestionRequest createEmptyInstance() => create();
-  static $pb.PbList<AskQuestionRequest> createRepeated() =>
-      $pb.PbList<AskQuestionRequest>();
+  AskQuestionRequest createEmptyInstance() => AskQuestionRequest._();
   @$core.pragma('dart2js:noInline')
   static AskQuestionRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AskQuestionRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<AskQuestionRequest>(
+          AskQuestionRequest.$_createMessage);
   static AskQuestionRequest? _defaultInstance;
 
   /// request id
@@ -947,7 +957,7 @@ class AskQuestionResponse extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? meta,
     $core.Iterable<McpResultContent>? contents,
   }) {
-    final result = create();
+    final result = AskQuestionResponse._();
     if (iD != null) result.iD = iD;
     if (isError != null) result.isError = isError;
     if (meta != null) result.meta.addEntries(meta);
@@ -959,16 +969,16 @@ class AskQuestionResponse extends $pb.GeneratedMessage {
 
   factory AskQuestionResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      AskQuestionResponse()..mergeFromBuffer(data, registry);
   factory AskQuestionResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      AskQuestionResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AskQuestionResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: AskQuestionResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ID', protoName: 'ID')
     ..aOB(2, _omitFieldNames ? '' : 'IsError', protoName: 'IsError')
     ..m<$core.String, $core.String>(3, _omitFieldNames ? '' : 'Meta',
@@ -977,13 +987,12 @@ class AskQuestionResponse extends $pb.GeneratedMessage {
         keyFieldType: $pb.PbFieldType.OS,
         valueFieldType: $pb.PbFieldType.OS,
         packageName: const $pb.PackageName('agentassistproto'))
-    ..pc<McpResultContent>(
-        4, _omitFieldNames ? '' : 'contents', $pb.PbFieldType.PM,
-        subBuilder: McpResultContent.create)
+    ..pPM<McpResultContent>(4, _omitFieldNames ? '' : 'contents',
+        subBuilder: McpResultContent.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  AskQuestionResponse clone() => AskQuestionResponse()..mergeFromMessage(this);
+  AskQuestionResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AskQuestionResponse copyWith(void Function(AskQuestionResponse) updates) =>
       super.copyWith((message) => updates(message as AskQuestionResponse))
@@ -993,14 +1002,16 @@ class AskQuestionResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use AskQuestionResponse() / AskQuestionResponse.new instead')
   static AskQuestionResponse create() => AskQuestionResponse._();
+  static $pb.GeneratedMessage $_createMessage() => AskQuestionResponse._();
   @$core.override
-  AskQuestionResponse createEmptyInstance() => create();
-  static $pb.PbList<AskQuestionResponse> createRepeated() =>
-      $pb.PbList<AskQuestionResponse>();
+  AskQuestionResponse createEmptyInstance() => AskQuestionResponse._();
   @$core.pragma('dart2js:noInline')
   static AskQuestionResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AskQuestionResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<AskQuestionResponse>(
+          AskQuestionResponse.$_createMessage);
   static AskQuestionResponse? _defaultInstance;
 
   /// request id
@@ -1038,7 +1049,7 @@ class McpWorkReportRequest extends $pb.GeneratedMessage {
     $core.String? reasoningModelName,
     $core.String? mcpClientName,
   }) {
-    final result = create();
+    final result = McpWorkReportRequest._();
     if (projectDirectory != null) result.projectDirectory = projectDirectory;
     if (summary != null) result.summary = summary;
     if (timeout != null) result.timeout = timeout;
@@ -1053,21 +1064,20 @@ class McpWorkReportRequest extends $pb.GeneratedMessage {
 
   factory McpWorkReportRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpWorkReportRequest()..mergeFromBuffer(data, registry);
   factory McpWorkReportRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpWorkReportRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpWorkReportRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpWorkReportRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ProjectDirectory',
         protoName: 'ProjectDirectory')
     ..aOS(2, _omitFieldNames ? '' : 'Summary', protoName: 'Summary')
-    ..a<$core.int>(3, _omitFieldNames ? '' : 'Timeout', $pb.PbFieldType.O3,
-        protoName: 'Timeout')
+    ..aI(3, _omitFieldNames ? '' : 'Timeout', protoName: 'Timeout')
     ..aOS(4, _omitFieldNames ? '' : 'AgentName', protoName: 'AgentName')
     ..aOS(5, _omitFieldNames ? '' : 'ReasoningModelName',
         protoName: 'ReasoningModelName')
@@ -1075,8 +1085,7 @@ class McpWorkReportRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpWorkReportRequest clone() =>
-      McpWorkReportRequest()..mergeFromMessage(this);
+  McpWorkReportRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpWorkReportRequest copyWith(void Function(McpWorkReportRequest) updates) =>
       super.copyWith((message) => updates(message as McpWorkReportRequest))
@@ -1086,14 +1095,16 @@ class McpWorkReportRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use McpWorkReportRequest() / McpWorkReportRequest.new instead')
   static McpWorkReportRequest create() => McpWorkReportRequest._();
+  static $pb.GeneratedMessage $_createMessage() => McpWorkReportRequest._();
   @$core.override
-  McpWorkReportRequest createEmptyInstance() => create();
-  static $pb.PbList<McpWorkReportRequest> createRepeated() =>
-      $pb.PbList<McpWorkReportRequest>();
+  McpWorkReportRequest createEmptyInstance() => McpWorkReportRequest._();
   @$core.pragma('dart2js:noInline')
   static McpWorkReportRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpWorkReportRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpWorkReportRequest>(
+          McpWorkReportRequest.$_createMessage);
   static McpWorkReportRequest? _defaultInstance;
 
   /// current project directory
@@ -1168,7 +1179,7 @@ class WorkReportRequest extends $pb.GeneratedMessage {
     $fixnum.Int64? timestamp,
     $core.String? sessionId,
   }) {
-    final result = create();
+    final result = WorkReportRequest._();
     if (iD != null) result.iD = iD;
     if (userToken != null) result.userToken = userToken;
     if (request != null) result.request = request;
@@ -1181,26 +1192,26 @@ class WorkReportRequest extends $pb.GeneratedMessage {
 
   factory WorkReportRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      WorkReportRequest()..mergeFromBuffer(data, registry);
   factory WorkReportRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      WorkReportRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'WorkReportRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: WorkReportRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ID', protoName: 'ID')
     ..aOS(2, _omitFieldNames ? '' : 'UserToken', protoName: 'UserToken')
     ..aOM<McpWorkReportRequest>(3, _omitFieldNames ? '' : 'Request',
-        protoName: 'Request', subBuilder: McpWorkReportRequest.create)
+        protoName: 'Request', subBuilder: McpWorkReportRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..aOS(5, _omitFieldNames ? '' : 'SessionId', protoName: 'SessionId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  WorkReportRequest clone() => WorkReportRequest()..mergeFromMessage(this);
+  WorkReportRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   WorkReportRequest copyWith(void Function(WorkReportRequest) updates) =>
       super.copyWith((message) => updates(message as WorkReportRequest))
@@ -1210,14 +1221,15 @@ class WorkReportRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use WorkReportRequest() / WorkReportRequest.new instead')
   static WorkReportRequest create() => WorkReportRequest._();
+  static $pb.GeneratedMessage $_createMessage() => WorkReportRequest._();
   @$core.override
-  WorkReportRequest createEmptyInstance() => create();
-  static $pb.PbList<WorkReportRequest> createRepeated() =>
-      $pb.PbList<WorkReportRequest>();
+  WorkReportRequest createEmptyInstance() => WorkReportRequest._();
   @$core.pragma('dart2js:noInline')
-  static WorkReportRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<WorkReportRequest>(create);
+  static WorkReportRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<WorkReportRequest>(
+          WorkReportRequest.$_createMessage);
   static WorkReportRequest? _defaultInstance;
 
   /// request id
@@ -1280,7 +1292,7 @@ class WorkReportResponse extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? meta,
     $core.Iterable<McpResultContent>? contents,
   }) {
-    final result = create();
+    final result = WorkReportResponse._();
     if (iD != null) result.iD = iD;
     if (isError != null) result.isError = isError;
     if (meta != null) result.meta.addEntries(meta);
@@ -1292,16 +1304,16 @@ class WorkReportResponse extends $pb.GeneratedMessage {
 
   factory WorkReportResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      WorkReportResponse()..mergeFromBuffer(data, registry);
   factory WorkReportResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      WorkReportResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'WorkReportResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: WorkReportResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ID', protoName: 'ID')
     ..aOB(2, _omitFieldNames ? '' : 'IsError', protoName: 'IsError')
     ..m<$core.String, $core.String>(3, _omitFieldNames ? '' : 'Meta',
@@ -1310,13 +1322,12 @@ class WorkReportResponse extends $pb.GeneratedMessage {
         keyFieldType: $pb.PbFieldType.OS,
         valueFieldType: $pb.PbFieldType.OS,
         packageName: const $pb.PackageName('agentassistproto'))
-    ..pc<McpResultContent>(
-        4, _omitFieldNames ? '' : 'contents', $pb.PbFieldType.PM,
-        subBuilder: McpResultContent.create)
+    ..pPM<McpResultContent>(4, _omitFieldNames ? '' : 'contents',
+        subBuilder: McpResultContent.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  WorkReportResponse clone() => WorkReportResponse()..mergeFromMessage(this);
+  WorkReportResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   WorkReportResponse copyWith(void Function(WorkReportResponse) updates) =>
       super.copyWith((message) => updates(message as WorkReportResponse))
@@ -1326,14 +1337,15 @@ class WorkReportResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use WorkReportResponse() / WorkReportResponse.new instead')
   static WorkReportResponse create() => WorkReportResponse._();
+  static $pb.GeneratedMessage $_createMessage() => WorkReportResponse._();
   @$core.override
-  WorkReportResponse createEmptyInstance() => create();
-  static $pb.PbList<WorkReportResponse> createRepeated() =>
-      $pb.PbList<WorkReportResponse>();
+  WorkReportResponse createEmptyInstance() => WorkReportResponse._();
   @$core.pragma('dart2js:noInline')
   static WorkReportResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<WorkReportResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<WorkReportResponse>(
+          WorkReportResponse.$_createMessage);
   static WorkReportResponse? _defaultInstance;
 
   /// request id
@@ -1369,7 +1381,7 @@ class McpClientInfoData extends $pb.GeneratedMessage {
     $core.String? clientName,
     $core.String? clientVersion,
   }) {
-    final result = create();
+    final result = McpClientInfoData._();
     if (protocolVersion != null) result.protocolVersion = protocolVersion;
     if (capabilitiesJson != null) result.capabilitiesJson = capabilitiesJson;
     if (clientName != null) result.clientName = clientName;
@@ -1381,16 +1393,16 @@ class McpClientInfoData extends $pb.GeneratedMessage {
 
   factory McpClientInfoData.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpClientInfoData()..mergeFromBuffer(data, registry);
   factory McpClientInfoData.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpClientInfoData()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpClientInfoData',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpClientInfoData.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ProtocolVersion',
         protoName: 'ProtocolVersion')
     ..aOS(2, _omitFieldNames ? '' : 'CapabilitiesJson',
@@ -1400,7 +1412,7 @@ class McpClientInfoData extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpClientInfoData clone() => McpClientInfoData()..mergeFromMessage(this);
+  McpClientInfoData clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpClientInfoData copyWith(void Function(McpClientInfoData) updates) =>
       super.copyWith((message) => updates(message as McpClientInfoData))
@@ -1410,14 +1422,15 @@ class McpClientInfoData extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use McpClientInfoData() / McpClientInfoData.new instead')
   static McpClientInfoData create() => McpClientInfoData._();
+  static $pb.GeneratedMessage $_createMessage() => McpClientInfoData._();
   @$core.override
-  McpClientInfoData createEmptyInstance() => create();
-  static $pb.PbList<McpClientInfoData> createRepeated() =>
-      $pb.PbList<McpClientInfoData>();
+  McpClientInfoData createEmptyInstance() => McpClientInfoData._();
   @$core.pragma('dart2js:noInline')
-  static McpClientInfoData getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpClientInfoData>(create);
+  static McpClientInfoData getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<McpClientInfoData>(
+          McpClientInfoData.$_createMessage);
   static McpClientInfoData? _defaultInstance;
 
   /// MCP protocol version requested by client
@@ -1468,7 +1481,7 @@ class McpClientInfoRequest extends $pb.GeneratedMessage {
     McpClientInfoData? request,
     $fixnum.Int64? timestamp,
   }) {
-    final result = create();
+    final result = McpClientInfoRequest._();
     if (iD != null) result.iD = iD;
     if (userToken != null) result.userToken = userToken;
     if (request != null) result.request = request;
@@ -1480,26 +1493,25 @@ class McpClientInfoRequest extends $pb.GeneratedMessage {
 
   factory McpClientInfoRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpClientInfoRequest()..mergeFromBuffer(data, registry);
   factory McpClientInfoRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpClientInfoRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpClientInfoRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpClientInfoRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'ID', protoName: 'ID')
     ..aOS(2, _omitFieldNames ? '' : 'UserToken', protoName: 'UserToken')
     ..aOM<McpClientInfoData>(3, _omitFieldNames ? '' : 'Request',
-        protoName: 'Request', subBuilder: McpClientInfoData.create)
+        protoName: 'Request', subBuilder: McpClientInfoData.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpClientInfoRequest clone() =>
-      McpClientInfoRequest()..mergeFromMessage(this);
+  McpClientInfoRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpClientInfoRequest copyWith(void Function(McpClientInfoRequest) updates) =>
       super.copyWith((message) => updates(message as McpClientInfoRequest))
@@ -1509,14 +1521,16 @@ class McpClientInfoRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use McpClientInfoRequest() / McpClientInfoRequest.new instead')
   static McpClientInfoRequest create() => McpClientInfoRequest._();
+  static $pb.GeneratedMessage $_createMessage() => McpClientInfoRequest._();
   @$core.override
-  McpClientInfoRequest createEmptyInstance() => create();
-  static $pb.PbList<McpClientInfoRequest> createRepeated() =>
-      $pb.PbList<McpClientInfoRequest>();
+  McpClientInfoRequest createEmptyInstance() => McpClientInfoRequest._();
   @$core.pragma('dart2js:noInline')
   static McpClientInfoRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpClientInfoRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpClientInfoRequest>(
+          McpClientInfoRequest.$_createMessage);
   static McpClientInfoRequest? _defaultInstance;
 
   /// request id
@@ -1566,7 +1580,7 @@ class McpClientInfoResponse extends $pb.GeneratedMessage {
   factory McpClientInfoResponse({
     $core.bool? success,
   }) {
-    final result = create();
+    final result = McpClientInfoResponse._();
     if (success != null) result.success = success;
     return result;
   }
@@ -1575,22 +1589,21 @@ class McpClientInfoResponse extends $pb.GeneratedMessage {
 
   factory McpClientInfoResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpClientInfoResponse()..mergeFromBuffer(data, registry);
   factory McpClientInfoResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpClientInfoResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpClientInfoResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpClientInfoResponse.$_createMessage)
     ..aOB(1, _omitFieldNames ? '' : 'Success', protoName: 'Success')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpClientInfoResponse clone() =>
-      McpClientInfoResponse()..mergeFromMessage(this);
+  McpClientInfoResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpClientInfoResponse copyWith(
           void Function(McpClientInfoResponse) updates) =>
@@ -1601,14 +1614,16 @@ class McpClientInfoResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use McpClientInfoResponse() / McpClientInfoResponse.new instead')
   static McpClientInfoResponse create() => McpClientInfoResponse._();
+  static $pb.GeneratedMessage $_createMessage() => McpClientInfoResponse._();
   @$core.override
-  McpClientInfoResponse createEmptyInstance() => create();
-  static $pb.PbList<McpClientInfoResponse> createRepeated() =>
-      $pb.PbList<McpClientInfoResponse>();
+  McpClientInfoResponse createEmptyInstance() => McpClientInfoResponse._();
   @$core.pragma('dart2js:noInline')
   static McpClientInfoResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpClientInfoResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpClientInfoResponse>(
+          McpClientInfoResponse.$_createMessage);
   static McpClientInfoResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1625,7 +1640,7 @@ class CheckMessageValidityRequest extends $pb.GeneratedMessage {
   factory CheckMessageValidityRequest({
     $core.Iterable<$core.String>? requestIds,
   }) {
-    final result = create();
+    final result = CheckMessageValidityRequest._();
     if (requestIds != null) result.requestIds.addAll(requestIds);
     return result;
   }
@@ -1634,22 +1649,21 @@ class CheckMessageValidityRequest extends $pb.GeneratedMessage {
 
   factory CheckMessageValidityRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CheckMessageValidityRequest()..mergeFromBuffer(data, registry);
   factory CheckMessageValidityRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CheckMessageValidityRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CheckMessageValidityRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: CheckMessageValidityRequest.$_createMessage)
     ..pPS(1, _omitFieldNames ? '' : 'requestIds')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CheckMessageValidityRequest clone() =>
-      CheckMessageValidityRequest()..mergeFromMessage(this);
+  CheckMessageValidityRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CheckMessageValidityRequest copyWith(
           void Function(CheckMessageValidityRequest) updates) =>
@@ -1661,15 +1675,19 @@ class CheckMessageValidityRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CheckMessageValidityRequest() / CheckMessageValidityRequest.new instead')
   static CheckMessageValidityRequest create() =>
       CheckMessageValidityRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      CheckMessageValidityRequest._();
   @$core.override
-  CheckMessageValidityRequest createEmptyInstance() => create();
-  static $pb.PbList<CheckMessageValidityRequest> createRepeated() =>
-      $pb.PbList<CheckMessageValidityRequest>();
+  CheckMessageValidityRequest createEmptyInstance() =>
+      CheckMessageValidityRequest._();
   @$core.pragma('dart2js:noInline')
   static CheckMessageValidityRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CheckMessageValidityRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<CheckMessageValidityRequest>(
+          CheckMessageValidityRequest.$_createMessage);
   static CheckMessageValidityRequest? _defaultInstance;
 
   /// list of request IDs to check
@@ -1681,7 +1699,7 @@ class CheckMessageValidityResponse extends $pb.GeneratedMessage {
   factory CheckMessageValidityResponse({
     $core.Iterable<$core.MapEntry<$core.String, $core.bool>>? validity,
   }) {
-    final result = create();
+    final result = CheckMessageValidityResponse._();
     if (validity != null) result.validity.addEntries(validity);
     return result;
   }
@@ -1690,16 +1708,16 @@ class CheckMessageValidityResponse extends $pb.GeneratedMessage {
 
   factory CheckMessageValidityResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CheckMessageValidityResponse()..mergeFromBuffer(data, registry);
   factory CheckMessageValidityResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CheckMessageValidityResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CheckMessageValidityResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: CheckMessageValidityResponse.$_createMessage)
     ..m<$core.String, $core.bool>(1, _omitFieldNames ? '' : 'validity',
         entryClassName: 'CheckMessageValidityResponse.ValidityEntry',
         keyFieldType: $pb.PbFieldType.OS,
@@ -1708,8 +1726,7 @@ class CheckMessageValidityResponse extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  CheckMessageValidityResponse clone() =>
-      CheckMessageValidityResponse()..mergeFromMessage(this);
+  CheckMessageValidityResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   CheckMessageValidityResponse copyWith(
           void Function(CheckMessageValidityResponse) updates) =>
@@ -1721,15 +1738,19 @@ class CheckMessageValidityResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CheckMessageValidityResponse() / CheckMessageValidityResponse.new instead')
   static CheckMessageValidityResponse create() =>
       CheckMessageValidityResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      CheckMessageValidityResponse._();
   @$core.override
-  CheckMessageValidityResponse createEmptyInstance() => create();
-  static $pb.PbList<CheckMessageValidityResponse> createRepeated() =>
-      $pb.PbList<CheckMessageValidityResponse>();
+  CheckMessageValidityResponse createEmptyInstance() =>
+      CheckMessageValidityResponse._();
   @$core.pragma('dart2js:noInline')
   static CheckMessageValidityResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CheckMessageValidityResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<CheckMessageValidityResponse>(
+          CheckMessageValidityResponse.$_createMessage);
   static CheckMessageValidityResponse? _defaultInstance;
 
   /// map of request ID to validity status
@@ -1743,7 +1764,7 @@ class GetPendingMessagesRequest extends $pb.GeneratedMessage {
   factory GetPendingMessagesRequest({
     $core.String? userToken,
   }) {
-    final result = create();
+    final result = GetPendingMessagesRequest._();
     if (userToken != null) result.userToken = userToken;
     return result;
   }
@@ -1752,22 +1773,21 @@ class GetPendingMessagesRequest extends $pb.GeneratedMessage {
 
   factory GetPendingMessagesRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      GetPendingMessagesRequest()..mergeFromBuffer(data, registry);
   factory GetPendingMessagesRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      GetPendingMessagesRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetPendingMessagesRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: GetPendingMessagesRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'userToken')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetPendingMessagesRequest clone() =>
-      GetPendingMessagesRequest()..mergeFromMessage(this);
+  GetPendingMessagesRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetPendingMessagesRequest copyWith(
           void Function(GetPendingMessagesRequest) updates) =>
@@ -1778,14 +1798,18 @@ class GetPendingMessagesRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use GetPendingMessagesRequest() / GetPendingMessagesRequest.new instead')
   static GetPendingMessagesRequest create() => GetPendingMessagesRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      GetPendingMessagesRequest._();
   @$core.override
-  GetPendingMessagesRequest createEmptyInstance() => create();
-  static $pb.PbList<GetPendingMessagesRequest> createRepeated() =>
-      $pb.PbList<GetPendingMessagesRequest>();
+  GetPendingMessagesRequest createEmptyInstance() =>
+      GetPendingMessagesRequest._();
   @$core.pragma('dart2js:noInline')
   static GetPendingMessagesRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetPendingMessagesRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<GetPendingMessagesRequest>(
+          GetPendingMessagesRequest.$_createMessage);
   static GetPendingMessagesRequest? _defaultInstance;
 
   /// user token to filter messages
@@ -1808,7 +1832,7 @@ class PendingMessage extends $pb.GeneratedMessage {
     $fixnum.Int64? createdAt,
     $core.int? timeout,
   }) {
-    final result = create();
+    final result = PendingMessage._();
     if (messageType != null) result.messageType = messageType;
     if (askQuestionRequest != null)
       result.askQuestionRequest = askQuestionRequest;
@@ -1822,27 +1846,27 @@ class PendingMessage extends $pb.GeneratedMessage {
 
   factory PendingMessage.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      PendingMessage()..mergeFromBuffer(data, registry);
   factory PendingMessage.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      PendingMessage()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'PendingMessage',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: PendingMessage.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'messageType')
     ..aOM<AskQuestionRequest>(2, _omitFieldNames ? '' : 'askQuestionRequest',
-        subBuilder: AskQuestionRequest.create)
+        subBuilder: AskQuestionRequest.$_createMessage)
     ..aOM<WorkReportRequest>(3, _omitFieldNames ? '' : 'workReportRequest',
-        subBuilder: WorkReportRequest.create)
+        subBuilder: WorkReportRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'createdAt')
-    ..a<$core.int>(5, _omitFieldNames ? '' : 'timeout', $pb.PbFieldType.O3)
+    ..aI(5, _omitFieldNames ? '' : 'timeout')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  PendingMessage clone() => PendingMessage()..mergeFromMessage(this);
+  PendingMessage clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   PendingMessage copyWith(void Function(PendingMessage) updates) =>
       super.copyWith((message) => updates(message as PendingMessage))
@@ -1852,14 +1876,15 @@ class PendingMessage extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PendingMessage() / PendingMessage.new instead')
   static PendingMessage create() => PendingMessage._();
+  static $pb.GeneratedMessage $_createMessage() => PendingMessage._();
   @$core.override
-  PendingMessage createEmptyInstance() => create();
-  static $pb.PbList<PendingMessage> createRepeated() =>
-      $pb.PbList<PendingMessage>();
+  PendingMessage createEmptyInstance() => PendingMessage._();
   @$core.pragma('dart2js:noInline')
-  static PendingMessage getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<PendingMessage>(create);
+  static PendingMessage getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PendingMessage>(
+          PendingMessage.$_createMessage);
   static PendingMessage? _defaultInstance;
 
   /// message type: "AskQuestion" or "WorkReport"
@@ -1924,7 +1949,7 @@ class GetPendingMessagesResponse extends $pb.GeneratedMessage {
     $core.Iterable<PendingMessage>? pendingMessages,
     $core.int? totalCount,
   }) {
-    final result = create();
+    final result = GetPendingMessagesResponse._();
     if (pendingMessages != null) result.pendingMessages.addAll(pendingMessages);
     if (totalCount != null) result.totalCount = totalCount;
     return result;
@@ -1934,25 +1959,23 @@ class GetPendingMessagesResponse extends $pb.GeneratedMessage {
 
   factory GetPendingMessagesResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      GetPendingMessagesResponse()..mergeFromBuffer(data, registry);
   factory GetPendingMessagesResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      GetPendingMessagesResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetPendingMessagesResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
-    ..pc<PendingMessage>(
-        1, _omitFieldNames ? '' : 'pendingMessages', $pb.PbFieldType.PM,
-        subBuilder: PendingMessage.create)
-    ..a<$core.int>(2, _omitFieldNames ? '' : 'totalCount', $pb.PbFieldType.O3)
+      createEmptyInstance: GetPendingMessagesResponse.$_createMessage)
+    ..pPM<PendingMessage>(1, _omitFieldNames ? '' : 'pendingMessages',
+        subBuilder: PendingMessage.$_createMessage)
+    ..aI(2, _omitFieldNames ? '' : 'totalCount')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetPendingMessagesResponse clone() =>
-      GetPendingMessagesResponse()..mergeFromMessage(this);
+  GetPendingMessagesResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetPendingMessagesResponse copyWith(
           void Function(GetPendingMessagesResponse) updates) =>
@@ -1964,14 +1987,18 @@ class GetPendingMessagesResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use GetPendingMessagesResponse() / GetPendingMessagesResponse.new instead')
   static GetPendingMessagesResponse create() => GetPendingMessagesResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      GetPendingMessagesResponse._();
   @$core.override
-  GetPendingMessagesResponse createEmptyInstance() => create();
-  static $pb.PbList<GetPendingMessagesResponse> createRepeated() =>
-      $pb.PbList<GetPendingMessagesResponse>();
+  GetPendingMessagesResponse createEmptyInstance() =>
+      GetPendingMessagesResponse._();
   @$core.pragma('dart2js:noInline')
   static GetPendingMessagesResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetPendingMessagesResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<GetPendingMessagesResponse>(
+          GetPendingMessagesResponse.$_createMessage);
   static GetPendingMessagesResponse? _defaultInstance;
 
   /// list of pending messages
@@ -1998,7 +2025,7 @@ class RequestCancelledNotification extends $pb.GeneratedMessage {
     $core.String? messageType,
     $core.String? reasonCode,
   }) {
-    final result = create();
+    final result = RequestCancelledNotification._();
     if (requestId != null) result.requestId = requestId;
     if (reason != null) result.reason = reason;
     if (messageType != null) result.messageType = messageType;
@@ -2010,16 +2037,16 @@ class RequestCancelledNotification extends $pb.GeneratedMessage {
 
   factory RequestCancelledNotification.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      RequestCancelledNotification()..mergeFromBuffer(data, registry);
   factory RequestCancelledNotification.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      RequestCancelledNotification()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'RequestCancelledNotification',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: RequestCancelledNotification.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'requestId')
     ..aOS(2, _omitFieldNames ? '' : 'reason')
     ..aOS(3, _omitFieldNames ? '' : 'messageType')
@@ -2027,8 +2054,7 @@ class RequestCancelledNotification extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  RequestCancelledNotification clone() =>
-      RequestCancelledNotification()..mergeFromMessage(this);
+  RequestCancelledNotification clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   RequestCancelledNotification copyWith(
           void Function(RequestCancelledNotification) updates) =>
@@ -2040,15 +2066,19 @@ class RequestCancelledNotification extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestCancelledNotification() / RequestCancelledNotification.new instead')
   static RequestCancelledNotification create() =>
       RequestCancelledNotification._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      RequestCancelledNotification._();
   @$core.override
-  RequestCancelledNotification createEmptyInstance() => create();
-  static $pb.PbList<RequestCancelledNotification> createRepeated() =>
-      $pb.PbList<RequestCancelledNotification>();
+  RequestCancelledNotification createEmptyInstance() =>
+      RequestCancelledNotification._();
   @$core.pragma('dart2js:noInline')
   static RequestCancelledNotification getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<RequestCancelledNotification>(create);
+      $pb.GeneratedMessage.$_defaultFor<RequestCancelledNotification>(
+          RequestCancelledNotification.$_createMessage);
   static RequestCancelledNotification? _defaultInstance;
 
   /// request id that was cancelled
@@ -2102,7 +2132,7 @@ class McpHeartbeatRequest extends $pb.GeneratedMessage {
     $core.String? userToken,
     $fixnum.Int64? timestamp,
   }) {
-    final result = create();
+    final result = McpHeartbeatRequest._();
     if (sessionId != null) result.sessionId = sessionId;
     if (userToken != null) result.userToken = userToken;
     if (timestamp != null) result.timestamp = timestamp;
@@ -2113,23 +2143,23 @@ class McpHeartbeatRequest extends $pb.GeneratedMessage {
 
   factory McpHeartbeatRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpHeartbeatRequest()..mergeFromBuffer(data, registry);
   factory McpHeartbeatRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpHeartbeatRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpHeartbeatRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpHeartbeatRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'SessionId', protoName: 'SessionId')
     ..aOS(2, _omitFieldNames ? '' : 'UserToken', protoName: 'UserToken')
     ..aInt64(3, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpHeartbeatRequest clone() => McpHeartbeatRequest()..mergeFromMessage(this);
+  McpHeartbeatRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpHeartbeatRequest copyWith(void Function(McpHeartbeatRequest) updates) =>
       super.copyWith((message) => updates(message as McpHeartbeatRequest))
@@ -2139,14 +2169,16 @@ class McpHeartbeatRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use McpHeartbeatRequest() / McpHeartbeatRequest.new instead')
   static McpHeartbeatRequest create() => McpHeartbeatRequest._();
+  static $pb.GeneratedMessage $_createMessage() => McpHeartbeatRequest._();
   @$core.override
-  McpHeartbeatRequest createEmptyInstance() => create();
-  static $pb.PbList<McpHeartbeatRequest> createRepeated() =>
-      $pb.PbList<McpHeartbeatRequest>();
+  McpHeartbeatRequest createEmptyInstance() => McpHeartbeatRequest._();
   @$core.pragma('dart2js:noInline')
   static McpHeartbeatRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpHeartbeatRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpHeartbeatRequest>(
+          McpHeartbeatRequest.$_createMessage);
   static McpHeartbeatRequest? _defaultInstance;
 
   /// initiator (mcp process) session id
@@ -2184,7 +2216,7 @@ class McpHeartbeatResponse extends $pb.GeneratedMessage {
   factory McpHeartbeatResponse({
     $core.bool? success,
   }) {
-    final result = create();
+    final result = McpHeartbeatResponse._();
     if (success != null) result.success = success;
     return result;
   }
@@ -2193,22 +2225,21 @@ class McpHeartbeatResponse extends $pb.GeneratedMessage {
 
   factory McpHeartbeatResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      McpHeartbeatResponse()..mergeFromBuffer(data, registry);
   factory McpHeartbeatResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      McpHeartbeatResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'McpHeartbeatResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: McpHeartbeatResponse.$_createMessage)
     ..aOB(1, _omitFieldNames ? '' : 'Success', protoName: 'Success')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  McpHeartbeatResponse clone() =>
-      McpHeartbeatResponse()..mergeFromMessage(this);
+  McpHeartbeatResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   McpHeartbeatResponse copyWith(void Function(McpHeartbeatResponse) updates) =>
       super.copyWith((message) => updates(message as McpHeartbeatResponse))
@@ -2218,14 +2249,16 @@ class McpHeartbeatResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use McpHeartbeatResponse() / McpHeartbeatResponse.new instead')
   static McpHeartbeatResponse create() => McpHeartbeatResponse._();
+  static $pb.GeneratedMessage $_createMessage() => McpHeartbeatResponse._();
   @$core.override
-  McpHeartbeatResponse createEmptyInstance() => create();
-  static $pb.PbList<McpHeartbeatResponse> createRepeated() =>
-      $pb.PbList<McpHeartbeatResponse>();
+  McpHeartbeatResponse createEmptyInstance() => McpHeartbeatResponse._();
   @$core.pragma('dart2js:noInline')
   static McpHeartbeatResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<McpHeartbeatResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<McpHeartbeatResponse>(
+          McpHeartbeatResponse.$_createMessage);
   static McpHeartbeatResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2251,7 +2284,7 @@ class ResetTimeoutRequest extends $pb.GeneratedMessage {
   factory ResetTimeoutRequest({
     $core.String? requestId,
   }) {
-    final result = create();
+    final result = ResetTimeoutRequest._();
     if (requestId != null) result.requestId = requestId;
     return result;
   }
@@ -2260,21 +2293,21 @@ class ResetTimeoutRequest extends $pb.GeneratedMessage {
 
   factory ResetTimeoutRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ResetTimeoutRequest()..mergeFromBuffer(data, registry);
   factory ResetTimeoutRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ResetTimeoutRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ResetTimeoutRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ResetTimeoutRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'RequestId', protoName: 'RequestId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResetTimeoutRequest clone() => ResetTimeoutRequest()..mergeFromMessage(this);
+  ResetTimeoutRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ResetTimeoutRequest copyWith(void Function(ResetTimeoutRequest) updates) =>
       super.copyWith((message) => updates(message as ResetTimeoutRequest))
@@ -2284,14 +2317,16 @@ class ResetTimeoutRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use ResetTimeoutRequest() / ResetTimeoutRequest.new instead')
   static ResetTimeoutRequest create() => ResetTimeoutRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ResetTimeoutRequest._();
   @$core.override
-  ResetTimeoutRequest createEmptyInstance() => create();
-  static $pb.PbList<ResetTimeoutRequest> createRepeated() =>
-      $pb.PbList<ResetTimeoutRequest>();
+  ResetTimeoutRequest createEmptyInstance() => ResetTimeoutRequest._();
   @$core.pragma('dart2js:noInline')
   static ResetTimeoutRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ResetTimeoutRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<ResetTimeoutRequest>(
+          ResetTimeoutRequest.$_createMessage);
   static ResetTimeoutRequest? _defaultInstance;
 
   /// request id whose inactivity timeout should be restarted
@@ -2314,7 +2349,7 @@ class ResetTimeoutResponse extends $pb.GeneratedMessage {
     $core.String? requestId,
     $core.bool? success,
   }) {
-    final result = create();
+    final result = ResetTimeoutResponse._();
     if (requestId != null) result.requestId = requestId;
     if (success != null) result.success = success;
     return result;
@@ -2324,23 +2359,22 @@ class ResetTimeoutResponse extends $pb.GeneratedMessage {
 
   factory ResetTimeoutResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ResetTimeoutResponse()..mergeFromBuffer(data, registry);
   factory ResetTimeoutResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ResetTimeoutResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ResetTimeoutResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ResetTimeoutResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'RequestId', protoName: 'RequestId')
     ..aOB(2, _omitFieldNames ? '' : 'Success', protoName: 'Success')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ResetTimeoutResponse clone() =>
-      ResetTimeoutResponse()..mergeFromMessage(this);
+  ResetTimeoutResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ResetTimeoutResponse copyWith(void Function(ResetTimeoutResponse) updates) =>
       super.copyWith((message) => updates(message as ResetTimeoutResponse))
@@ -2350,14 +2384,16 @@ class ResetTimeoutResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ResetTimeoutResponse() / ResetTimeoutResponse.new instead')
   static ResetTimeoutResponse create() => ResetTimeoutResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ResetTimeoutResponse._();
   @$core.override
-  ResetTimeoutResponse createEmptyInstance() => create();
-  static $pb.PbList<ResetTimeoutResponse> createRepeated() =>
-      $pb.PbList<ResetTimeoutResponse>();
+  ResetTimeoutResponse createEmptyInstance() => ResetTimeoutResponse._();
   @$core.pragma('dart2js:noInline')
   static ResetTimeoutResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ResetTimeoutResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ResetTimeoutResponse>(
+          ResetTimeoutResponse.$_createMessage);
   static ResetTimeoutResponse? _defaultInstance;
 
   /// request id that the client asked to reset
@@ -2388,7 +2424,7 @@ class RequestStatusRequest extends $pb.GeneratedMessage {
   factory RequestStatusRequest({
     $core.String? requestId,
   }) {
-    final result = create();
+    final result = RequestStatusRequest._();
     if (requestId != null) result.requestId = requestId;
     return result;
   }
@@ -2397,22 +2433,21 @@ class RequestStatusRequest extends $pb.GeneratedMessage {
 
   factory RequestStatusRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      RequestStatusRequest()..mergeFromBuffer(data, registry);
   factory RequestStatusRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      RequestStatusRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'RequestStatusRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: RequestStatusRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'RequestId', protoName: 'RequestId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  RequestStatusRequest clone() =>
-      RequestStatusRequest()..mergeFromMessage(this);
+  RequestStatusRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   RequestStatusRequest copyWith(void Function(RequestStatusRequest) updates) =>
       super.copyWith((message) => updates(message as RequestStatusRequest))
@@ -2422,14 +2457,16 @@ class RequestStatusRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestStatusRequest() / RequestStatusRequest.new instead')
   static RequestStatusRequest create() => RequestStatusRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RequestStatusRequest._();
   @$core.override
-  RequestStatusRequest createEmptyInstance() => create();
-  static $pb.PbList<RequestStatusRequest> createRepeated() =>
-      $pb.PbList<RequestStatusRequest>();
+  RequestStatusRequest createEmptyInstance() => RequestStatusRequest._();
   @$core.pragma('dart2js:noInline')
   static RequestStatusRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<RequestStatusRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<RequestStatusRequest>(
+          RequestStatusRequest.$_createMessage);
   static RequestStatusRequest? _defaultInstance;
 
   /// request id to query
@@ -2449,7 +2486,7 @@ class RequestStatusResponse extends $pb.GeneratedMessage {
     $core.String? requestId,
     $core.bool? pending,
   }) {
-    final result = create();
+    final result = RequestStatusResponse._();
     if (requestId != null) result.requestId = requestId;
     if (pending != null) result.pending = pending;
     return result;
@@ -2459,23 +2496,22 @@ class RequestStatusResponse extends $pb.GeneratedMessage {
 
   factory RequestStatusResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      RequestStatusResponse()..mergeFromBuffer(data, registry);
   factory RequestStatusResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      RequestStatusResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'RequestStatusResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: RequestStatusResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'RequestId', protoName: 'RequestId')
     ..aOB(2, _omitFieldNames ? '' : 'Pending', protoName: 'Pending')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  RequestStatusResponse clone() =>
-      RequestStatusResponse()..mergeFromMessage(this);
+  RequestStatusResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   RequestStatusResponse copyWith(
           void Function(RequestStatusResponse) updates) =>
@@ -2486,14 +2522,16 @@ class RequestStatusResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestStatusResponse() / RequestStatusResponse.new instead')
   static RequestStatusResponse create() => RequestStatusResponse._();
+  static $pb.GeneratedMessage $_createMessage() => RequestStatusResponse._();
   @$core.override
-  RequestStatusResponse createEmptyInstance() => create();
-  static $pb.PbList<RequestStatusResponse> createRepeated() =>
-      $pb.PbList<RequestStatusResponse>();
+  RequestStatusResponse createEmptyInstance() => RequestStatusResponse._();
   @$core.pragma('dart2js:noInline')
   static RequestStatusResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<RequestStatusResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<RequestStatusResponse>(
+          RequestStatusResponse.$_createMessage);
   static RequestStatusResponse? _defaultInstance;
 
   /// request id that was queried
@@ -2524,7 +2562,7 @@ class OnlineUser extends $pb.GeneratedMessage {
     $core.String? nickname,
     $fixnum.Int64? connectedAt,
   }) {
-    final result = create();
+    final result = OnlineUser._();
     if (clientId != null) result.clientId = clientId;
     if (nickname != null) result.nickname = nickname;
     if (connectedAt != null) result.connectedAt = connectedAt;
@@ -2535,23 +2573,23 @@ class OnlineUser extends $pb.GeneratedMessage {
 
   factory OnlineUser.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      OnlineUser()..mergeFromBuffer(data, registry);
   factory OnlineUser.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      OnlineUser()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'OnlineUser',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: OnlineUser.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'clientId')
     ..aOS(2, _omitFieldNames ? '' : 'nickname')
     ..aInt64(3, _omitFieldNames ? '' : 'connectedAt')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  OnlineUser clone() => OnlineUser()..mergeFromMessage(this);
+  OnlineUser clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   OnlineUser copyWith(void Function(OnlineUser) updates) =>
       super.copyWith((message) => updates(message as OnlineUser)) as OnlineUser;
@@ -2560,13 +2598,14 @@ class OnlineUser extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use OnlineUser() / OnlineUser.new instead')
   static OnlineUser create() => OnlineUser._();
+  static $pb.GeneratedMessage $_createMessage() => OnlineUser._();
   @$core.override
-  OnlineUser createEmptyInstance() => create();
-  static $pb.PbList<OnlineUser> createRepeated() => $pb.PbList<OnlineUser>();
+  OnlineUser createEmptyInstance() => OnlineUser._();
   @$core.pragma('dart2js:noInline')
   static OnlineUser getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<OnlineUser>(create);
+      $pb.GeneratedMessage.$_defaultFor<OnlineUser>(OnlineUser.$_createMessage);
   static OnlineUser? _defaultInstance;
 
   /// client id
@@ -2606,7 +2645,7 @@ class GetOnlineUsersRequest extends $pb.GeneratedMessage {
   factory GetOnlineUsersRequest({
     $core.String? userToken,
   }) {
-    final result = create();
+    final result = GetOnlineUsersRequest._();
     if (userToken != null) result.userToken = userToken;
     return result;
   }
@@ -2615,22 +2654,21 @@ class GetOnlineUsersRequest extends $pb.GeneratedMessage {
 
   factory GetOnlineUsersRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      GetOnlineUsersRequest()..mergeFromBuffer(data, registry);
   factory GetOnlineUsersRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      GetOnlineUsersRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetOnlineUsersRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: GetOnlineUsersRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'userToken')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetOnlineUsersRequest clone() =>
-      GetOnlineUsersRequest()..mergeFromMessage(this);
+  GetOnlineUsersRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetOnlineUsersRequest copyWith(
           void Function(GetOnlineUsersRequest) updates) =>
@@ -2641,14 +2679,16 @@ class GetOnlineUsersRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use GetOnlineUsersRequest() / GetOnlineUsersRequest.new instead')
   static GetOnlineUsersRequest create() => GetOnlineUsersRequest._();
+  static $pb.GeneratedMessage $_createMessage() => GetOnlineUsersRequest._();
   @$core.override
-  GetOnlineUsersRequest createEmptyInstance() => create();
-  static $pb.PbList<GetOnlineUsersRequest> createRepeated() =>
-      $pb.PbList<GetOnlineUsersRequest>();
+  GetOnlineUsersRequest createEmptyInstance() => GetOnlineUsersRequest._();
   @$core.pragma('dart2js:noInline')
   static GetOnlineUsersRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetOnlineUsersRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<GetOnlineUsersRequest>(
+          GetOnlineUsersRequest.$_createMessage);
   static GetOnlineUsersRequest? _defaultInstance;
 
   /// user token to filter users
@@ -2668,7 +2708,7 @@ class GetOnlineUsersResponse extends $pb.GeneratedMessage {
     $core.Iterable<OnlineUser>? onlineUsers,
     $core.int? totalCount,
   }) {
-    final result = create();
+    final result = GetOnlineUsersResponse._();
     if (onlineUsers != null) result.onlineUsers.addAll(onlineUsers);
     if (totalCount != null) result.totalCount = totalCount;
     return result;
@@ -2678,25 +2718,23 @@ class GetOnlineUsersResponse extends $pb.GeneratedMessage {
 
   factory GetOnlineUsersResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      GetOnlineUsersResponse()..mergeFromBuffer(data, registry);
   factory GetOnlineUsersResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      GetOnlineUsersResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetOnlineUsersResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
-    ..pc<OnlineUser>(
-        1, _omitFieldNames ? '' : 'onlineUsers', $pb.PbFieldType.PM,
-        subBuilder: OnlineUser.create)
-    ..a<$core.int>(2, _omitFieldNames ? '' : 'totalCount', $pb.PbFieldType.O3)
+      createEmptyInstance: GetOnlineUsersResponse.$_createMessage)
+    ..pPM<OnlineUser>(1, _omitFieldNames ? '' : 'onlineUsers',
+        subBuilder: OnlineUser.$_createMessage)
+    ..aI(2, _omitFieldNames ? '' : 'totalCount')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  GetOnlineUsersResponse clone() =>
-      GetOnlineUsersResponse()..mergeFromMessage(this);
+  GetOnlineUsersResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   GetOnlineUsersResponse copyWith(
           void Function(GetOnlineUsersResponse) updates) =>
@@ -2707,14 +2745,16 @@ class GetOnlineUsersResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use GetOnlineUsersResponse() / GetOnlineUsersResponse.new instead')
   static GetOnlineUsersResponse create() => GetOnlineUsersResponse._();
+  static $pb.GeneratedMessage $_createMessage() => GetOnlineUsersResponse._();
   @$core.override
-  GetOnlineUsersResponse createEmptyInstance() => create();
-  static $pb.PbList<GetOnlineUsersResponse> createRepeated() =>
-      $pb.PbList<GetOnlineUsersResponse>();
+  GetOnlineUsersResponse createEmptyInstance() => GetOnlineUsersResponse._();
   @$core.pragma('dart2js:noInline')
   static GetOnlineUsersResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetOnlineUsersResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<GetOnlineUsersResponse>(
+          GetOnlineUsersResponse.$_createMessage);
   static GetOnlineUsersResponse? _defaultInstance;
 
   /// list of online users
@@ -2744,7 +2784,7 @@ class ChatMessage extends $pb.GeneratedMessage {
     $fixnum.Int64? sentAt,
     ForwardTarget? forwardTarget,
   }) {
-    final result = create();
+    final result = ChatMessage._();
     if (messageId != null) result.messageId = messageId;
     if (senderClientId != null) result.senderClientId = senderClientId;
     if (senderNickname != null) result.senderNickname = senderNickname;
@@ -2760,16 +2800,16 @@ class ChatMessage extends $pb.GeneratedMessage {
 
   factory ChatMessage.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ChatMessage()..mergeFromBuffer(data, registry);
   factory ChatMessage.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ChatMessage()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ChatMessage',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ChatMessage.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'messageId')
     ..aOS(2, _omitFieldNames ? '' : 'senderClientId')
     ..aOS(3, _omitFieldNames ? '' : 'senderNickname')
@@ -2778,11 +2818,11 @@ class ChatMessage extends $pb.GeneratedMessage {
     ..aOS(6, _omitFieldNames ? '' : 'content')
     ..aInt64(7, _omitFieldNames ? '' : 'sentAt')
     ..aOM<ForwardTarget>(8, _omitFieldNames ? '' : 'forwardTarget',
-        subBuilder: ForwardTarget.create)
+        subBuilder: ForwardTarget.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ChatMessage clone() => ChatMessage()..mergeFromMessage(this);
+  ChatMessage clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ChatMessage copyWith(void Function(ChatMessage) updates) =>
       super.copyWith((message) => updates(message as ChatMessage))
@@ -2792,13 +2832,15 @@ class ChatMessage extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ChatMessage() / ChatMessage.new instead')
   static ChatMessage create() => ChatMessage._();
+  static $pb.GeneratedMessage $_createMessage() => ChatMessage._();
   @$core.override
-  ChatMessage createEmptyInstance() => create();
-  static $pb.PbList<ChatMessage> createRepeated() => $pb.PbList<ChatMessage>();
+  ChatMessage createEmptyInstance() => ChatMessage._();
   @$core.pragma('dart2js:noInline')
-  static ChatMessage getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ChatMessage>(create);
+  static ChatMessage getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ChatMessage>(
+          ChatMessage.$_createMessage);
   static ChatMessage? _defaultInstance;
 
   /// message id
@@ -2890,7 +2932,7 @@ class ForwardTarget extends $pb.GeneratedMessage {
     ForwardTarget_Mode? mode,
     $core.String? windowId,
   }) {
-    final result = create();
+    final result = ForwardTarget._();
     if (mode != null) result.mode = mode;
     if (windowId != null) result.windowId = windowId;
     return result;
@@ -2900,26 +2942,23 @@ class ForwardTarget extends $pb.GeneratedMessage {
 
   factory ForwardTarget.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardTarget()..mergeFromBuffer(data, registry);
   factory ForwardTarget.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardTarget()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardTarget',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
-    ..e<ForwardTarget_Mode>(
-        1, _omitFieldNames ? '' : 'mode', $pb.PbFieldType.OE,
-        defaultOrMaker: ForwardTarget_Mode.MODE_UNSPECIFIED,
-        valueOf: ForwardTarget_Mode.valueOf,
+      createEmptyInstance: ForwardTarget.$_createMessage)
+    ..aE<ForwardTarget_Mode>(1, _omitFieldNames ? '' : 'mode',
         enumValues: ForwardTarget_Mode.values)
     ..aOS(2, _omitFieldNames ? '' : 'windowId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardTarget clone() => ForwardTarget()..mergeFromMessage(this);
+  ForwardTarget clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardTarget copyWith(void Function(ForwardTarget) updates) =>
       super.copyWith((message) => updates(message as ForwardTarget))
@@ -2929,14 +2968,15 @@ class ForwardTarget extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ForwardTarget() / ForwardTarget.new instead')
   static ForwardTarget create() => ForwardTarget._();
+  static $pb.GeneratedMessage $_createMessage() => ForwardTarget._();
   @$core.override
-  ForwardTarget createEmptyInstance() => create();
-  static $pb.PbList<ForwardTarget> createRepeated() =>
-      $pb.PbList<ForwardTarget>();
+  ForwardTarget createEmptyInstance() => ForwardTarget._();
   @$core.pragma('dart2js:noInline')
-  static ForwardTarget getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ForwardTarget>(create);
+  static ForwardTarget getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ForwardTarget>(
+          ForwardTarget.$_createMessage);
   static ForwardTarget? _defaultInstance;
 
   /// forwarding mode
@@ -2966,7 +3006,7 @@ class ForwardWindowItem extends $pb.GeneratedMessage {
     $core.String? windowId,
     $core.String? title,
   }) {
-    final result = create();
+    final result = ForwardWindowItem._();
     if (windowId != null) result.windowId = windowId;
     if (title != null) result.title = title;
     return result;
@@ -2976,22 +3016,22 @@ class ForwardWindowItem extends $pb.GeneratedMessage {
 
   factory ForwardWindowItem.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardWindowItem()..mergeFromBuffer(data, registry);
   factory ForwardWindowItem.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardWindowItem()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardWindowItem',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ForwardWindowItem.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'windowId')
     ..aOS(2, _omitFieldNames ? '' : 'title')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardWindowItem clone() => ForwardWindowItem()..mergeFromMessage(this);
+  ForwardWindowItem clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardWindowItem copyWith(void Function(ForwardWindowItem) updates) =>
       super.copyWith((message) => updates(message as ForwardWindowItem))
@@ -3001,14 +3041,15 @@ class ForwardWindowItem extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ForwardWindowItem() / ForwardWindowItem.new instead')
   static ForwardWindowItem create() => ForwardWindowItem._();
+  static $pb.GeneratedMessage $_createMessage() => ForwardWindowItem._();
   @$core.override
-  ForwardWindowItem createEmptyInstance() => create();
-  static $pb.PbList<ForwardWindowItem> createRepeated() =>
-      $pb.PbList<ForwardWindowItem>();
+  ForwardWindowItem createEmptyInstance() => ForwardWindowItem._();
   @$core.pragma('dart2js:noInline')
-  static ForwardWindowItem getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ForwardWindowItem>(create);
+  static ForwardWindowItem getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ForwardWindowItem>(
+          ForwardWindowItem.$_createMessage);
   static ForwardWindowItem? _defaultInstance;
 
   /// stable window id
@@ -3039,7 +3080,7 @@ class SendChatMessageRequest extends $pb.GeneratedMessage {
     $core.String? content,
     ForwardTarget? forwardTarget,
   }) {
-    final result = create();
+    final result = SendChatMessageRequest._();
     if (receiverClientId != null) result.receiverClientId = receiverClientId;
     if (content != null) result.content = content;
     if (forwardTarget != null) result.forwardTarget = forwardTarget;
@@ -3050,25 +3091,24 @@ class SendChatMessageRequest extends $pb.GeneratedMessage {
 
   factory SendChatMessageRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      SendChatMessageRequest()..mergeFromBuffer(data, registry);
   factory SendChatMessageRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      SendChatMessageRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'SendChatMessageRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: SendChatMessageRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'receiverClientId')
     ..aOS(2, _omitFieldNames ? '' : 'content')
     ..aOM<ForwardTarget>(3, _omitFieldNames ? '' : 'forwardTarget',
-        subBuilder: ForwardTarget.create)
+        subBuilder: ForwardTarget.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  SendChatMessageRequest clone() =>
-      SendChatMessageRequest()..mergeFromMessage(this);
+  SendChatMessageRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SendChatMessageRequest copyWith(
           void Function(SendChatMessageRequest) updates) =>
@@ -3079,14 +3119,16 @@ class SendChatMessageRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SendChatMessageRequest() / SendChatMessageRequest.new instead')
   static SendChatMessageRequest create() => SendChatMessageRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SendChatMessageRequest._();
   @$core.override
-  SendChatMessageRequest createEmptyInstance() => create();
-  static $pb.PbList<SendChatMessageRequest> createRepeated() =>
-      $pb.PbList<SendChatMessageRequest>();
+  SendChatMessageRequest createEmptyInstance() => SendChatMessageRequest._();
   @$core.pragma('dart2js:noInline')
   static SendChatMessageRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SendChatMessageRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<SendChatMessageRequest>(
+          SendChatMessageRequest.$_createMessage);
   static SendChatMessageRequest? _defaultInstance;
 
   /// receiver client id
@@ -3127,7 +3169,7 @@ class ChatMessageNotification extends $pb.GeneratedMessage {
   factory ChatMessageNotification({
     ChatMessage? chatMessage,
   }) {
-    final result = create();
+    final result = ChatMessageNotification._();
     if (chatMessage != null) result.chatMessage = chatMessage;
     return result;
   }
@@ -3136,23 +3178,22 @@ class ChatMessageNotification extends $pb.GeneratedMessage {
 
   factory ChatMessageNotification.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ChatMessageNotification()..mergeFromBuffer(data, registry);
   factory ChatMessageNotification.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ChatMessageNotification()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ChatMessageNotification',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ChatMessageNotification.$_createMessage)
     ..aOM<ChatMessage>(1, _omitFieldNames ? '' : 'chatMessage',
-        subBuilder: ChatMessage.create)
+        subBuilder: ChatMessage.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ChatMessageNotification clone() =>
-      ChatMessageNotification()..mergeFromMessage(this);
+  ChatMessageNotification clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ChatMessageNotification copyWith(
           void Function(ChatMessageNotification) updates) =>
@@ -3163,14 +3204,16 @@ class ChatMessageNotification extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ChatMessageNotification() / ChatMessageNotification.new instead')
   static ChatMessageNotification create() => ChatMessageNotification._();
+  static $pb.GeneratedMessage $_createMessage() => ChatMessageNotification._();
   @$core.override
-  ChatMessageNotification createEmptyInstance() => create();
-  static $pb.PbList<ChatMessageNotification> createRepeated() =>
-      $pb.PbList<ChatMessageNotification>();
+  ChatMessageNotification createEmptyInstance() => ChatMessageNotification._();
   @$core.pragma('dart2js:noInline')
   static ChatMessageNotification getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ChatMessageNotification>(create);
+      $pb.GeneratedMessage.$_defaultFor<ChatMessageNotification>(
+          ChatMessageNotification.$_createMessage);
   static ChatMessageNotification? _defaultInstance;
 
   /// the chat message
@@ -3193,7 +3236,7 @@ class ForwardStateQueryRequest extends $pb.GeneratedMessage {
     $core.String? targetClientId,
     $core.String? requesterClientId,
   }) {
-    final result = create();
+    final result = ForwardStateQueryRequest._();
     if (requestId != null) result.requestId = requestId;
     if (targetClientId != null) result.targetClientId = targetClientId;
     if (requesterClientId != null) result.requesterClientId = requesterClientId;
@@ -3204,24 +3247,23 @@ class ForwardStateQueryRequest extends $pb.GeneratedMessage {
 
   factory ForwardStateQueryRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardStateQueryRequest()..mergeFromBuffer(data, registry);
   factory ForwardStateQueryRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardStateQueryRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardStateQueryRequest',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ForwardStateQueryRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'requestId')
     ..aOS(2, _omitFieldNames ? '' : 'targetClientId')
     ..aOS(3, _omitFieldNames ? '' : 'requesterClientId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardStateQueryRequest clone() =>
-      ForwardStateQueryRequest()..mergeFromMessage(this);
+  ForwardStateQueryRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardStateQueryRequest copyWith(
           void Function(ForwardStateQueryRequest) updates) =>
@@ -3232,14 +3274,17 @@ class ForwardStateQueryRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ForwardStateQueryRequest() / ForwardStateQueryRequest.new instead')
   static ForwardStateQueryRequest create() => ForwardStateQueryRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ForwardStateQueryRequest._();
   @$core.override
-  ForwardStateQueryRequest createEmptyInstance() => create();
-  static $pb.PbList<ForwardStateQueryRequest> createRepeated() =>
-      $pb.PbList<ForwardStateQueryRequest>();
+  ForwardStateQueryRequest createEmptyInstance() =>
+      ForwardStateQueryRequest._();
   @$core.pragma('dart2js:noInline')
   static ForwardStateQueryRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ForwardStateQueryRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<ForwardStateQueryRequest>(
+          ForwardStateQueryRequest.$_createMessage);
   static ForwardStateQueryRequest? _defaultInstance;
 
   /// request id for matching response
@@ -3282,7 +3327,7 @@ class ForwardStateQueryResponse extends $pb.GeneratedMessage {
     $core.bool? forwardEnabled,
     $core.Iterable<ForwardWindowItem>? windows,
   }) {
-    final result = create();
+    final result = ForwardStateQueryResponse._();
     if (requestId != null) result.requestId = requestId;
     if (targetClientId != null) result.targetClientId = targetClientId;
     if (responderClientId != null) result.responderClientId = responderClientId;
@@ -3295,28 +3340,26 @@ class ForwardStateQueryResponse extends $pb.GeneratedMessage {
 
   factory ForwardStateQueryResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardStateQueryResponse()..mergeFromBuffer(data, registry);
   factory ForwardStateQueryResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardStateQueryResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardStateQueryResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ForwardStateQueryResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'requestId')
     ..aOS(2, _omitFieldNames ? '' : 'targetClientId')
     ..aOS(3, _omitFieldNames ? '' : 'responderClientId')
     ..aOB(4, _omitFieldNames ? '' : 'forwardEnabled')
-    ..pc<ForwardWindowItem>(
-        5, _omitFieldNames ? '' : 'windows', $pb.PbFieldType.PM,
-        subBuilder: ForwardWindowItem.create)
+    ..pPM<ForwardWindowItem>(5, _omitFieldNames ? '' : 'windows',
+        subBuilder: ForwardWindowItem.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardStateQueryResponse clone() =>
-      ForwardStateQueryResponse()..mergeFromMessage(this);
+  ForwardStateQueryResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardStateQueryResponse copyWith(
           void Function(ForwardStateQueryResponse) updates) =>
@@ -3327,14 +3370,18 @@ class ForwardStateQueryResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ForwardStateQueryResponse() / ForwardStateQueryResponse.new instead')
   static ForwardStateQueryResponse create() => ForwardStateQueryResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ForwardStateQueryResponse._();
   @$core.override
-  ForwardStateQueryResponse createEmptyInstance() => create();
-  static $pb.PbList<ForwardStateQueryResponse> createRepeated() =>
-      $pb.PbList<ForwardStateQueryResponse>();
+  ForwardStateQueryResponse createEmptyInstance() =>
+      ForwardStateQueryResponse._();
   @$core.pragma('dart2js:noInline')
   static ForwardStateQueryResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ForwardStateQueryResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ForwardStateQueryResponse>(
+          ForwardStateQueryResponse.$_createMessage);
   static ForwardStateQueryResponse? _defaultInstance;
 
   /// request id from ForwardStateQueryRequest
@@ -3389,7 +3436,7 @@ class ForwardStateChangedNotification extends $pb.GeneratedMessage {
     $core.bool? forwardEnabled,
     $core.Iterable<ForwardWindowItem>? windows,
   }) {
-    final result = create();
+    final result = ForwardStateChangedNotification._();
     if (sourceClientId != null) result.sourceClientId = sourceClientId;
     if (forwardEnabled != null) result.forwardEnabled = forwardEnabled;
     if (windows != null) result.windows.addAll(windows);
@@ -3400,26 +3447,24 @@ class ForwardStateChangedNotification extends $pb.GeneratedMessage {
 
   factory ForwardStateChangedNotification.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardStateChangedNotification()..mergeFromBuffer(data, registry);
   factory ForwardStateChangedNotification.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardStateChangedNotification()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardStateChangedNotification',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ForwardStateChangedNotification.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'sourceClientId')
     ..aOB(2, _omitFieldNames ? '' : 'forwardEnabled')
-    ..pc<ForwardWindowItem>(
-        3, _omitFieldNames ? '' : 'windows', $pb.PbFieldType.PM,
-        subBuilder: ForwardWindowItem.create)
+    ..pPM<ForwardWindowItem>(3, _omitFieldNames ? '' : 'windows',
+        subBuilder: ForwardWindowItem.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardStateChangedNotification clone() =>
-      ForwardStateChangedNotification()..mergeFromMessage(this);
+  ForwardStateChangedNotification clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardStateChangedNotification copyWith(
           void Function(ForwardStateChangedNotification) updates) =>
@@ -3431,16 +3476,19 @@ class ForwardStateChangedNotification extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ForwardStateChangedNotification() / ForwardStateChangedNotification.new instead')
   static ForwardStateChangedNotification create() =>
       ForwardStateChangedNotification._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ForwardStateChangedNotification._();
   @$core.override
-  ForwardStateChangedNotification createEmptyInstance() => create();
-  static $pb.PbList<ForwardStateChangedNotification> createRepeated() =>
-      $pb.PbList<ForwardStateChangedNotification>();
+  ForwardStateChangedNotification createEmptyInstance() =>
+      ForwardStateChangedNotification._();
   @$core.pragma('dart2js:noInline')
   static ForwardStateChangedNotification getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ForwardStateChangedNotification>(
-          create);
+          ForwardStateChangedNotification.$_createMessage);
   static ForwardStateChangedNotification? _defaultInstance;
 
   /// source client id whose state changed
@@ -3476,7 +3524,7 @@ class ForwardDeliveryErrorNotification extends $pb.GeneratedMessage {
     $core.String? invalidWindowId,
     $core.String? reason,
   }) {
-    final result = create();
+    final result = ForwardDeliveryErrorNotification._();
     if (targetClientId != null) result.targetClientId = targetClientId;
     if (peerClientId != null) result.peerClientId = peerClientId;
     if (invalidWindowId != null) result.invalidWindowId = invalidWindowId;
@@ -3489,16 +3537,16 @@ class ForwardDeliveryErrorNotification extends $pb.GeneratedMessage {
   factory ForwardDeliveryErrorNotification.fromBuffer(
           $core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ForwardDeliveryErrorNotification()..mergeFromBuffer(data, registry);
   factory ForwardDeliveryErrorNotification.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ForwardDeliveryErrorNotification()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ForwardDeliveryErrorNotification',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: ForwardDeliveryErrorNotification.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'targetClientId')
     ..aOS(2, _omitFieldNames ? '' : 'peerClientId')
     ..aOS(3, _omitFieldNames ? '' : 'invalidWindowId')
@@ -3506,8 +3554,7 @@ class ForwardDeliveryErrorNotification extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  ForwardDeliveryErrorNotification clone() =>
-      ForwardDeliveryErrorNotification()..mergeFromMessage(this);
+  ForwardDeliveryErrorNotification clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ForwardDeliveryErrorNotification copyWith(
           void Function(ForwardDeliveryErrorNotification) updates) =>
@@ -3519,16 +3566,19 @@ class ForwardDeliveryErrorNotification extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ForwardDeliveryErrorNotification() / ForwardDeliveryErrorNotification.new instead')
   static ForwardDeliveryErrorNotification create() =>
       ForwardDeliveryErrorNotification._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ForwardDeliveryErrorNotification._();
   @$core.override
-  ForwardDeliveryErrorNotification createEmptyInstance() => create();
-  static $pb.PbList<ForwardDeliveryErrorNotification> createRepeated() =>
-      $pb.PbList<ForwardDeliveryErrorNotification>();
+  ForwardDeliveryErrorNotification createEmptyInstance() =>
+      ForwardDeliveryErrorNotification._();
   @$core.pragma('dart2js:noInline')
   static ForwardDeliveryErrorNotification getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ForwardDeliveryErrorNotification>(
-          create);
+          ForwardDeliveryErrorNotification.$_createMessage);
   static ForwardDeliveryErrorNotification? _defaultInstance;
 
   /// receiver of this error (usually original sender of chat message)
@@ -3579,7 +3629,7 @@ class UserLoginResponse extends $pb.GeneratedMessage {
     $core.bool? success,
     $core.String? errorMessage,
   }) {
-    final result = create();
+    final result = UserLoginResponse._();
     if (clientId != null) result.clientId = clientId;
     if (success != null) result.success = success;
     if (errorMessage != null) result.errorMessage = errorMessage;
@@ -3590,23 +3640,23 @@ class UserLoginResponse extends $pb.GeneratedMessage {
 
   factory UserLoginResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UserLoginResponse()..mergeFromBuffer(data, registry);
   factory UserLoginResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UserLoginResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UserLoginResponse',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: UserLoginResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'clientId')
     ..aOB(2, _omitFieldNames ? '' : 'success')
     ..aOS(3, _omitFieldNames ? '' : 'errorMessage')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  UserLoginResponse clone() => UserLoginResponse()..mergeFromMessage(this);
+  UserLoginResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   UserLoginResponse copyWith(void Function(UserLoginResponse) updates) =>
       super.copyWith((message) => updates(message as UserLoginResponse))
@@ -3616,14 +3666,15 @@ class UserLoginResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UserLoginResponse() / UserLoginResponse.new instead')
   static UserLoginResponse create() => UserLoginResponse._();
+  static $pb.GeneratedMessage $_createMessage() => UserLoginResponse._();
   @$core.override
-  UserLoginResponse createEmptyInstance() => create();
-  static $pb.PbList<UserLoginResponse> createRepeated() =>
-      $pb.PbList<UserLoginResponse>();
+  UserLoginResponse createEmptyInstance() => UserLoginResponse._();
   @$core.pragma('dart2js:noInline')
-  static UserLoginResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UserLoginResponse>(create);
+  static UserLoginResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UserLoginResponse>(
+          UserLoginResponse.$_createMessage);
   static UserLoginResponse? _defaultInstance;
 
   /// client id assigned by server
@@ -3665,7 +3716,7 @@ class UserConnectionStatusNotification extends $pb.GeneratedMessage {
     $core.String? status,
     $fixnum.Int64? timestamp,
   }) {
-    final result = create();
+    final result = UserConnectionStatusNotification._();
     if (user != null) result.user = user;
     if (status != null) result.status = status;
     if (timestamp != null) result.timestamp = timestamp;
@@ -3677,25 +3728,24 @@ class UserConnectionStatusNotification extends $pb.GeneratedMessage {
   factory UserConnectionStatusNotification.fromBuffer(
           $core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UserConnectionStatusNotification()..mergeFromBuffer(data, registry);
   factory UserConnectionStatusNotification.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UserConnectionStatusNotification()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UserConnectionStatusNotification',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: UserConnectionStatusNotification.$_createMessage)
     ..aOM<OnlineUser>(1, _omitFieldNames ? '' : 'user',
-        subBuilder: OnlineUser.create)
+        subBuilder: OnlineUser.$_createMessage)
     ..aOS(2, _omitFieldNames ? '' : 'status')
     ..aInt64(3, _omitFieldNames ? '' : 'timestamp')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  UserConnectionStatusNotification clone() =>
-      UserConnectionStatusNotification()..mergeFromMessage(this);
+  UserConnectionStatusNotification clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   UserConnectionStatusNotification copyWith(
           void Function(UserConnectionStatusNotification) updates) =>
@@ -3707,16 +3757,19 @@ class UserConnectionStatusNotification extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UserConnectionStatusNotification() / UserConnectionStatusNotification.new instead')
   static UserConnectionStatusNotification create() =>
       UserConnectionStatusNotification._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      UserConnectionStatusNotification._();
   @$core.override
-  UserConnectionStatusNotification createEmptyInstance() => create();
-  static $pb.PbList<UserConnectionStatusNotification> createRepeated() =>
-      $pb.PbList<UserConnectionStatusNotification>();
+  UserConnectionStatusNotification createEmptyInstance() =>
+      UserConnectionStatusNotification._();
   @$core.pragma('dart2js:noInline')
   static UserConnectionStatusNotification getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<UserConnectionStatusNotification>(
-          create);
+          UserConnectionStatusNotification.$_createMessage);
   static UserConnectionStatusNotification? _defaultInstance;
 
   /// the user who connected/disconnected
@@ -3779,7 +3832,7 @@ class WebsocketMessage extends $pb.GeneratedMessage {
     ResetTimeoutRequest? resetTimeoutRequest,
     ResetTimeoutResponse? resetTimeoutResponse,
   }) {
-    final result = create();
+    final result = WebsocketMessage._();
     if (cmd != null) result.cmd = cmd;
     if (askQuestionRequest != null)
       result.askQuestionRequest = askQuestionRequest;
@@ -3832,97 +3885,101 @@ class WebsocketMessage extends $pb.GeneratedMessage {
 
   factory WebsocketMessage.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      WebsocketMessage()..mergeFromBuffer(data, registry);
   factory WebsocketMessage.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      WebsocketMessage()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'WebsocketMessage',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
-      createEmptyInstance: create)
+      createEmptyInstance: WebsocketMessage.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'Cmd', protoName: 'Cmd')
     ..aOM<AskQuestionRequest>(2, _omitFieldNames ? '' : 'AskQuestionRequest',
-        protoName: 'AskQuestionRequest', subBuilder: AskQuestionRequest.create)
+        protoName: 'AskQuestionRequest',
+        subBuilder: AskQuestionRequest.$_createMessage)
     ..aOM<WorkReportRequest>(3, _omitFieldNames ? '' : 'WorkReportRequest',
-        protoName: 'WorkReportRequest', subBuilder: WorkReportRequest.create)
+        protoName: 'WorkReportRequest',
+        subBuilder: WorkReportRequest.$_createMessage)
     ..aOM<AskQuestionResponse>(4, _omitFieldNames ? '' : 'AskQuestionResponse',
         protoName: 'AskQuestionResponse',
-        subBuilder: AskQuestionResponse.create)
+        subBuilder: AskQuestionResponse.$_createMessage)
     ..aOM<WorkReportResponse>(5, _omitFieldNames ? '' : 'WorkReportResponse',
-        protoName: 'WorkReportResponse', subBuilder: WorkReportResponse.create)
+        protoName: 'WorkReportResponse',
+        subBuilder: WorkReportResponse.$_createMessage)
     ..aOS(12, _omitFieldNames ? '' : 'StrParam', protoName: 'StrParam')
     ..aOM<CheckMessageValidityRequest>(
         13, _omitFieldNames ? '' : 'CheckMessageValidityRequest',
         protoName: 'CheckMessageValidityRequest',
-        subBuilder: CheckMessageValidityRequest.create)
+        subBuilder: CheckMessageValidityRequest.$_createMessage)
     ..aOM<CheckMessageValidityResponse>(
         14, _omitFieldNames ? '' : 'CheckMessageValidityResponse',
         protoName: 'CheckMessageValidityResponse',
-        subBuilder: CheckMessageValidityResponse.create)
+        subBuilder: CheckMessageValidityResponse.$_createMessage)
     ..aOM<GetPendingMessagesRequest>(
         15, _omitFieldNames ? '' : 'GetPendingMessagesRequest',
         protoName: 'GetPendingMessagesRequest',
-        subBuilder: GetPendingMessagesRequest.create)
+        subBuilder: GetPendingMessagesRequest.$_createMessage)
     ..aOM<GetPendingMessagesResponse>(
         16, _omitFieldNames ? '' : 'GetPendingMessagesResponse',
         protoName: 'GetPendingMessagesResponse',
-        subBuilder: GetPendingMessagesResponse.create)
+        subBuilder: GetPendingMessagesResponse.$_createMessage)
     ..aOM<RequestCancelledNotification>(
         17, _omitFieldNames ? '' : 'RequestCancelledNotification',
         protoName: 'RequestCancelledNotification',
-        subBuilder: RequestCancelledNotification.create)
+        subBuilder: RequestCancelledNotification.$_createMessage)
     ..aOS(18, _omitFieldNames ? '' : 'Nickname', protoName: 'Nickname')
     ..aOM<GetOnlineUsersRequest>(
         19, _omitFieldNames ? '' : 'GetOnlineUsersRequest',
         protoName: 'GetOnlineUsersRequest',
-        subBuilder: GetOnlineUsersRequest.create)
+        subBuilder: GetOnlineUsersRequest.$_createMessage)
     ..aOM<GetOnlineUsersResponse>(
         20, _omitFieldNames ? '' : 'GetOnlineUsersResponse',
         protoName: 'GetOnlineUsersResponse',
-        subBuilder: GetOnlineUsersResponse.create)
+        subBuilder: GetOnlineUsersResponse.$_createMessage)
     ..aOM<SendChatMessageRequest>(
         21, _omitFieldNames ? '' : 'SendChatMessageRequest',
         protoName: 'SendChatMessageRequest',
-        subBuilder: SendChatMessageRequest.create)
+        subBuilder: SendChatMessageRequest.$_createMessage)
     ..aOM<ChatMessageNotification>(
         22, _omitFieldNames ? '' : 'ChatMessageNotification',
         protoName: 'ChatMessageNotification',
-        subBuilder: ChatMessageNotification.create)
+        subBuilder: ChatMessageNotification.$_createMessage)
     ..aOM<UserLoginResponse>(23, _omitFieldNames ? '' : 'UserLoginResponse',
-        protoName: 'UserLoginResponse', subBuilder: UserLoginResponse.create)
+        protoName: 'UserLoginResponse',
+        subBuilder: UserLoginResponse.$_createMessage)
     ..aOM<UserConnectionStatusNotification>(
         24, _omitFieldNames ? '' : 'UserConnectionStatusNotification',
         protoName: 'UserConnectionStatusNotification',
-        subBuilder: UserConnectionStatusNotification.create)
+        subBuilder: UserConnectionStatusNotification.$_createMessage)
     ..aOM<ForwardStateQueryRequest>(
         25, _omitFieldNames ? '' : 'ForwardStateQueryRequest',
         protoName: 'ForwardStateQueryRequest',
-        subBuilder: ForwardStateQueryRequest.create)
+        subBuilder: ForwardStateQueryRequest.$_createMessage)
     ..aOM<ForwardStateQueryResponse>(
         26, _omitFieldNames ? '' : 'ForwardStateQueryResponse',
         protoName: 'ForwardStateQueryResponse',
-        subBuilder: ForwardStateQueryResponse.create)
+        subBuilder: ForwardStateQueryResponse.$_createMessage)
     ..aOM<ForwardStateChangedNotification>(
         27, _omitFieldNames ? '' : 'ForwardStateChangedNotification',
         protoName: 'ForwardStateChangedNotification',
-        subBuilder: ForwardStateChangedNotification.create)
+        subBuilder: ForwardStateChangedNotification.$_createMessage)
     ..aOM<ForwardDeliveryErrorNotification>(
         28, _omitFieldNames ? '' : 'ForwardDeliveryErrorNotification',
         protoName: 'ForwardDeliveryErrorNotification',
-        subBuilder: ForwardDeliveryErrorNotification.create)
+        subBuilder: ForwardDeliveryErrorNotification.$_createMessage)
     ..aOM<ResetTimeoutRequest>(29, _omitFieldNames ? '' : 'ResetTimeoutRequest',
         protoName: 'ResetTimeoutRequest',
-        subBuilder: ResetTimeoutRequest.create)
+        subBuilder: ResetTimeoutRequest.$_createMessage)
     ..aOM<ResetTimeoutResponse>(
         30, _omitFieldNames ? '' : 'ResetTimeoutResponse',
         protoName: 'ResetTimeoutResponse',
-        subBuilder: ResetTimeoutResponse.create)
+        subBuilder: ResetTimeoutResponse.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  WebsocketMessage clone() => WebsocketMessage()..mergeFromMessage(this);
+  WebsocketMessage clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   WebsocketMessage copyWith(void Function(WebsocketMessage) updates) =>
       super.copyWith((message) => updates(message as WebsocketMessage))
@@ -3932,14 +3989,15 @@ class WebsocketMessage extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use WebsocketMessage() / WebsocketMessage.new instead')
   static WebsocketMessage create() => WebsocketMessage._();
+  static $pb.GeneratedMessage $_createMessage() => WebsocketMessage._();
   @$core.override
-  WebsocketMessage createEmptyInstance() => create();
-  static $pb.PbList<WebsocketMessage> createRepeated() =>
-      $pb.PbList<WebsocketMessage>();
+  WebsocketMessage createEmptyInstance() => WebsocketMessage._();
   @$core.pragma('dart2js:noInline')
-  static WebsocketMessage getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<WebsocketMessage>(create);
+  static WebsocketMessage getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<WebsocketMessage>(
+          WebsocketMessage.$_createMessage);
   static WebsocketMessage? _defaultInstance;
 
   /// WebsocketMessage cmd

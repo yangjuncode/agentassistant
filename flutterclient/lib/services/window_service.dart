@@ -11,10 +11,46 @@ class WindowService {
 
   final Logger _logger = Logger();
   bool _isInitialized = false;
+  Window? _window;
 
   // Configuration for Linux X11 behavior
-  Duration _linuxAlwaysOnTopDuration = const Duration(seconds: 5);
   bool _useAggressiveLinuxMode = true;
+
+  Window? _resolveWindow() {
+    if (_window != null) return _window;
+    try {
+      final current = WindowManager.instance.getCurrent();
+      if (current != null) {
+        _window = current;
+        return current;
+      }
+      final windows = WindowManager.instance.getAll();
+      if (windows.isNotEmpty) {
+        _window = windows.first;
+        for (var i = 1; i < windows.length; i++) {
+          windows[i].dispose();
+        }
+        return _window;
+      }
+    } catch (e) {
+      _logger.w('Failed to resolve native window: $e');
+    }
+    return null;
+  }
+
+  void _applyInitialWindowOptions(Window window) {
+    window.titleBarStyle = TitleBarStyle.normal;
+    if (window.isFullScreen) window.isFullScreen = false;
+    if (window.isMaximized) window.unmaximize();
+    if (window.isMinimized) window.restore();
+    window.setSize(const Size(1200, 800).toNative(), false);
+    window.minimumSize = const Size(800, 600).toNative();
+    window.center();
+    window.backgroundColor = Colors.transparent.toNative();
+    window.isVisibleInTaskbar = true;
+    window.show();
+    window.focus();
+  }
 
   /// Initialize the window service for desktop platforms
   Future<void> initialize() async {
@@ -29,28 +65,59 @@ class WindowService {
     }
 
     try {
-      // Ensure window manager is initialized
-      await windowManager.ensureInitialized();
-
-      // Set window options
-      const windowOptions = WindowOptions(
-        size: Size(1200, 800),
-        minimumSize: Size(800, 600),
-        center: true,
-        backgroundColor: Colors.transparent,
-        skipTaskbar: false,
-        titleBarStyle: TitleBarStyle.normal,
-      );
-
-      await windowManager.waitUntilReadyToShow(windowOptions, () async {
-        await windowManager.show();
-        await windowManager.focus();
-      });
+      final window = _resolveWindow();
+      if (window != null) {
+        _applyInitialWindowOptions(window);
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final deferredWindow = _resolveWindow();
+          if (deferredWindow != null) {
+            try {
+              _applyInitialWindowOptions(deferredWindow);
+            } catch (e) {
+              _logger.e('Failed to apply deferred window options: $e');
+            }
+          }
+        });
+      }
 
       _isInitialized = true;
       _logger.i('Window service initialized successfully');
     } catch (e) {
       _logger.e('Failed to initialize window service: $e');
+    }
+  }
+
+  /// Show and focus the main window without toggling always-on-top
+  Future<void> showAndFocus() async {
+    if (!_isDesktop()) return;
+
+    try {
+      final window = _resolveWindow();
+      if (window == null) return;
+      if (window.isMinimized) {
+        window.restore();
+      }
+      if (!window.isVisible) {
+        window.show();
+      }
+      window.focus();
+    } catch (e) {
+      _logger.w('Failed to show main window: $e');
+    }
+  }
+
+  /// Close the main window cleanly
+  Future<void> closeWindow() async {
+    if (!_isDesktop()) return;
+
+    try {
+      final window = _resolveWindow();
+      if (window != null && Window.isCloseSupported()) {
+        window.close();
+      }
+    } catch (e) {
+      _logger.w('Failed to close main window: $e');
     }
   }
 
@@ -62,37 +129,29 @@ class WindowService {
     }
 
     try {
+      final window = _resolveWindow();
+      if (window == null) return;
+
       // Check if window is minimized
-      bool isMinimized = await windowManager.isMinimized();
-      if (isMinimized) {
-        await windowManager.restore();
+      if (window.isMinimized) {
+        window.restore();
         _logger.d('Window restored from minimized state');
       }
 
       // Check if window is visible
-      bool isVisible = await windowManager.isVisible();
-      if (!isVisible) {
-        await windowManager.show();
+      if (!window.isVisible) {
+        window.show();
         _logger.d('Window shown');
       }
 
       // For Linux X11, use a more aggressive approach
       if (Platform.isLinux) {
-        await _bringToFrontLinux();
+        await _bringToFrontLinux(window);
       } else {
         // Standard approach for other platforms
-        await windowManager.show();
-        await windowManager.focus();
-        await windowManager.setAlwaysOnTop(true);
-
-        // Remove always on top after a short delay to avoid being annoying
-        // Future.delayed(const Duration(milliseconds: 500), () async {
-        //   try {
-        //     await windowManager.setAlwaysOnTop(false);
-        //   } catch (e) {
-        //     _logger.w('Failed to remove always on top: $e');
-        //   }
-        // });
+        window.show();
+        window.focus();
+        window.isAlwaysOnTop = true;
       }
 
       _logger.i('Window brought to front successfully');
@@ -102,32 +161,22 @@ class WindowService {
   }
 
   /// Linux-specific method to bring window to front
-  Future<void> _bringToFrontLinux() async {
+  Future<void> _bringToFrontLinux(Window window) async {
     try {
       // Multiple attempts to ensure window comes to front on Linux X11
 
       // Step 1: Set always on top
-      await windowManager.setAlwaysOnTop(true);
+      window.isAlwaysOnTop = true;
       await Future.delayed(const Duration(milliseconds: 100));
 
       // Step 2: Focus the window
-      await windowManager.focus();
+      window.focus();
       await Future.delayed(const Duration(milliseconds: 100));
 
       // Step 3: Show and focus again
-      await windowManager.show();
-      await windowManager.focus();
+      window.show();
+      window.focus();
       await Future.delayed(const Duration(milliseconds: 100));
-
-      // Step 4: Keep always on top for longer on Linux
-      // Future.delayed(const Duration(seconds: 2), () async {
-      //   try {
-      //     await windowManager.setAlwaysOnTop(false);
-      //     _logger.d('Removed always on top after 2 seconds on Linux');
-      //   } catch (e) {
-      //     _logger.w('Failed to remove always on top on Linux: $e');
-      //   }
-      // });
 
       _logger.d('Applied Linux-specific window bring to front');
     } catch (e) {
@@ -174,26 +223,28 @@ class WindowService {
   Future<void> _forceToFrontLinux() async {
     try {
       _logger.i('Forcing window to front on Linux X11');
+      final window = _resolveWindow();
+      if (window == null) return;
 
       // Restore if minimized
-      if (await windowManager.isMinimized()) {
-        await windowManager.restore();
+      if (window.isMinimized) {
+        window.restore();
         await Future.delayed(const Duration(milliseconds: 200));
       }
 
       // Show if not visible
-      if (!await windowManager.isVisible()) {
-        await windowManager.show();
+      if (!window.isVisible) {
+        window.show();
         await Future.delayed(const Duration(milliseconds: 200));
       }
 
       // Set always on top first
-      await windowManager.setAlwaysOnTop(true);
+      window.isAlwaysOnTop = true;
       await Future.delayed(const Duration(milliseconds: 200));
 
       // Focus multiple times to ensure it works
       for (int i = 0; i < 3; i++) {
-        await windowManager.focus();
+        window.focus();
         await Future.delayed(const Duration(milliseconds: 100));
       }
 
@@ -218,7 +269,7 @@ class WindowService {
       // On Windows, we can use the flash functionality
       if (Platform.isWindows) {
         // Flash the taskbar icon
-        await windowManager.focus();
+        _resolveWindow()?.focus();
         _logger.d('Window flashed on Windows');
       } else {
         // On other platforms, just bring to front
@@ -236,7 +287,7 @@ class WindowService {
     }
 
     try {
-      return await windowManager.isFocused();
+      return _resolveWindow()?.isFocused ?? false;
     } catch (e) {
       _logger.e('Failed to check if window is focused: $e');
       return false;
@@ -250,7 +301,7 @@ class WindowService {
     }
 
     try {
-      return await windowManager.isVisible();
+      return _resolveWindow()?.isVisible ?? false;
     } catch (e) {
       _logger.e('Failed to check if window is visible: $e');
       return false;
@@ -265,7 +316,10 @@ class WindowService {
     }
 
     try {
-      await windowManager.setAlwaysOnTop(false);
+      final window = _resolveWindow();
+      if (window != null) {
+        window.isAlwaysOnTop = false;
+      }
       _logger.i('Window always on top disabled');
     } catch (e) {
       _logger.e('Failed to reset always on top: $e');
@@ -284,9 +338,6 @@ class WindowService {
     Duration? alwaysOnTopDuration,
     bool? useAggressiveMode,
   }) {
-    if (alwaysOnTopDuration != null) {
-      _linuxAlwaysOnTopDuration = alwaysOnTopDuration;
-    }
     if (useAggressiveMode != null) {
       _useAggressiveLinuxMode = useAggressiveMode;
     }
