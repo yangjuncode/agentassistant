@@ -1045,12 +1045,6 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                 ),
                 const SizedBox(height: 4),
 
-                // Work report options
-                if (widget.message.type == MessageType.task) ...[
-                  _buildTaskOptions(context),
-                  const SizedBox(height: 4),
-                ],
-
                 // Action buttons
                 if (isCompact) ...[
                   const SizedBox(height: 4),
@@ -1092,6 +1086,10 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                           child: const Text('Continue'),
                         ),
                         const SizedBox(width: 8),
+                        if (widget.message.type == MessageType.task) ...[
+                          _buildBumpVersionCheckbox(context, isCompact: true),
+                          const SizedBox(width: 4),
+                        ],
                         OutlinedButton(
                           onPressed: _isSubmitting
                               ? null
@@ -1177,6 +1175,13 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              if (widget.message.type == MessageType.task) ...[
+                                _buildBumpVersionCheckbox(
+                                  context,
+                                  isCompact: false,
+                                ),
+                                const SizedBox(width: 4),
+                              ],
                               OutlinedButton.icon(
                                 onPressed: _isSubmitting
                                     ? null
@@ -1214,6 +1219,8 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                         ),
                       ),
 
+                      const SizedBox(width: 8),
+
                       // Send button
                       ElevatedButton.icon(
                         onPressed: _isSubmitting ? null : () => _handleSubmit(),
@@ -1249,39 +1256,56 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
     );
   }
 
-  /// Build work_report option checkboxes (e.g. bump version)
-  Widget _buildTaskOptions(BuildContext context) {
+  /// Build inline bump version checkbox placed directly before git commit&push
+  Widget _buildBumpVersionCheckbox(
+    BuildContext context, {
+    required bool isCompact,
+  }) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(6),
-            onTap: _isSubmitting
-                ? null
-                : () {
-                    _chatProvider?.touchUserActivity(
-                      widget.message,
-                      force: true,
-                    );
-                    setState(() {
-                      _bumpVersion = !_bumpVersion;
-                    });
-                  },
-            child: Padding(
-              padding: const EdgeInsets.only(right: 6, top: 2, bottom: 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
+    const activeColor = Colors.orange;
+    return Tooltip(
+      message: '勾选后提交时先加上 bump version，再执行后续指令',
+      child: Material(
+        color: _bumpVersion
+            ? activeColor.withValues(alpha: 0.1)
+            : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: _bumpVersion
+                ? activeColor.withValues(alpha: 0.7)
+                : theme.colorScheme.outline.withValues(alpha: 0.4),
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: _isSubmitting
+              ? null
+              : () {
+                  _chatProvider?.touchUserActivity(
+                    widget.message,
+                    force: true,
+                  );
+                  setState(() {
+                    _bumpVersion = !_bumpVersion;
+                  });
+                },
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 5 : 6,
+              vertical: isCompact ? 3 : 4,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: Transform.scale(
+                    scale: 0.78,
                     child: Checkbox(
                       value: _bumpVersion,
+                      activeColor: activeColor,
                       onChanged: _isSubmitting
                           ? null
                           : (value) {
@@ -1297,22 +1321,24 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _bumpVersionText,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight:
-                          _bumpVersion ? FontWeight.w600 : FontWeight.normal,
-                      color: _bumpVersion
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  _bumpVersionText,
+                  style: TextStyle(
+                    fontSize: isCompact ? 10.5 : 11,
+                    height: 1.0,
+                    fontWeight:
+                        _bumpVersion ? FontWeight.w600 : FontWeight.w500,
+                    color: _bumpVersion
+                        ? activeColor
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

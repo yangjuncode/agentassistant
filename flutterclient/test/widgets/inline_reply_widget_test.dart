@@ -87,6 +87,9 @@ void main() {
 
     testWidgets('should display task confirmation widget correctly',
         (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       final taskMessage = ChatMessage(
         requestId: 'test-task-id',
         type: MessageType.task,
@@ -94,16 +97,22 @@ void main() {
       );
 
       await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
 
       // Verify the widget displays correctly for tasks
       expect(find.text('确认任务'), findsOneWidget);
       expect(find.text('Test task summary'), findsOneWidget);
       expect(find.text('添加确认备注...'), findsOneWidget);
       expect(find.text('发送'), findsOneWidget);
-      // bump version checkbox should appear unchecked by default for work_report
+      // bump version checkbox should appear unchecked on the same row before git commit&push
       expect(find.text('bump version'), findsOneWidget);
       final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
       expect(checkbox.value, isFalse);
+
+      final bumpRect = tester.getRect(find.text('bump version'));
+      final gitCommitRect = tester.getRect(find.text('git commit&push'));
+      expect((bumpRect.center.dy - gitCommitRect.center.dy).abs(), lessThan(4));
+      expect(bumpRect.right, lessThan(gitCommitRect.left));
     });
 
     testWidgets('should handle text input correctly',
@@ -249,7 +258,10 @@ void main() {
       await tester.pumpWidget(buildTestWidget(taskMessage));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('bump version'));
+      final bumpLabel = find.text('bump version');
+      await tester.ensureVisible(bumpLabel);
+      await tester.pumpAndSettle();
+      await tester.tap(bumpLabel);
       await tester.pump();
 
       final gitCommitBtn = find.text('git commit&push');

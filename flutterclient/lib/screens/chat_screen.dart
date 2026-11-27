@@ -506,66 +506,69 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final hasUnanswered = chatProvider.hasUnansweredMessages;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        // 目标位置：前 1/4 处（25%）
-        // 在窄屏/手机上确保右边缘留出安全间距，绝不遮挡居中（50%）的 Reply 按钮
-        final targetCenterX = totalWidth * 0.25;
-        const estimatedHalfWidth = 60.0;
-        final maxLeft = (totalWidth * 0.5 - 60 - estimatedHalfWidth * 2)
-            .clamp(16.0, totalWidth);
-        final left = (targetCenterX - estimatedHalfWidth).clamp(16.0, maxLeft);
-
-        return Stack(
-          children: [
-            SelectionArea(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                  bottom: hasUnanswered ? 72 : 16,
-                ),
-                itemCount: chatProvider.visibleMessages.length,
-                itemBuilder: (context, index) {
-                  final message = chatProvider.visibleMessages[index];
-
-                  return Padding(
-                    key: _messageKeys[message.id],
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: MessageBubble(
-                      message: message,
-                    ),
-                  );
-                },
-              ),
+    return Stack(
+      children: [
+        SelectionArea(
+          child: ListView.builder(
+            controller: _scrollController,
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              bottom: hasUnanswered ? 60 : 16,
             ),
-            // 如果当前还有未回复的 question 或 work report，在屏幕底部前 1/4 位置显示 to bottom 按钮
-            if (hasUnanswered)
-              Positioned(
-                left: left,
-                bottom: 12,
-                child: ElevatedButton.icon(
-                  onPressed: _scrollToLatestUnansweredMessage,
-                  icon: const Icon(Icons.arrow_downward, size: 18),
-                  label: Text(l10n.toBottom),
-                  style: ElevatedButton.styleFrom(
-                    elevation: 4,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+            itemCount: chatProvider.visibleMessages.length,
+            itemBuilder: (context, index) {
+              final message = chatProvider.visibleMessages[index];
+
+              return Padding(
+                key: _messageKeys[message.id],
+                padding: const EdgeInsets.only(bottom: 8),
+                child: MessageBubble(
+                  message: message,
+                ),
+              );
+            },
+          ),
+        ),
+        // 如果当前还有未回复的 question 或 work report，在右下角显示紧凑的向下图标按钮
+        if (hasUnanswered)
+          Positioned(
+            right: 12,
+            bottom: 12,
+            child: Tooltip(
+              message: l10n.toBottom,
+              child: Material(
+                color: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHigh
+                    .withValues(alpha: 0.92),
+                elevation: 3,
+                shape: CircleBorder(
+                  side: BorderSide(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.6),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: _scrollToLatestUnansweredMessage,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                      Icons.arrow_downward,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
               ),
-          ],
-        );
-      },
+            ),
+          ),
+      ],
     );
   }
 
