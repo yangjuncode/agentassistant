@@ -10,6 +10,20 @@ import 'package:agentassistant/providers/chat_provider.dart';
 import 'package:agentassistant/providers/mcp_tool_index_provider.dart';
 import 'package:agentassistant/providers/project_directory_index_provider.dart';
 import 'package:agentassistant/constants/websocket_commands.dart';
+import 'package:agentassistant/services/attachment_service.dart';
+
+class _RecordingChatProvider extends ChatProvider {
+  final List<(String messageId, String? confirmText)> confirmedTasks = [];
+
+  @override
+  Future<void> confirmTask(
+    String messageId,
+    String? confirmText, {
+    List<AttachmentItem>? attachments,
+  }) async {
+    confirmedTasks.add((messageId, confirmText));
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,12 +42,12 @@ void main() {
   );
 
   group('InlineReplyWidget Tests', () {
-    late ChatProvider mockChatProvider;
+    late _RecordingChatProvider mockChatProvider;
     late ChatMessage testMessage;
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
-      mockChatProvider = ChatProvider();
+      mockChatProvider = _RecordingChatProvider();
       testMessage = ChatMessage(
         requestId: 'test-request-id',
         type: MessageType.question,
@@ -66,6 +80,9 @@ void main() {
       expect(find.text('Test question?'), findsOneWidget);
       expect(find.text('请输入回复内容...'), findsOneWidget);
       expect(find.text('发送'), findsOneWidget);
+      // bump version checkbox should not appear for questions
+      expect(find.text('bump version'), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
     });
 
     testWidgets('should display task confirmation widget correctly',
@@ -83,6 +100,10 @@ void main() {
       expect(find.text('Test task summary'), findsOneWidget);
       expect(find.text('添加确认备注...'), findsOneWidget);
       expect(find.text('发送'), findsOneWidget);
+      // bump version checkbox should appear unchecked by default for work_report
+      expect(find.text('bump version'), findsOneWidget);
+      final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
+      expect(checkbox.value, isFalse);
     });
 
     testWidgets('should handle text input correctly',
@@ -98,6 +119,150 @@ void main() {
 
       // Verify text was entered
       expect(find.text('Test reply text'), findsOneWidget);
+    });
+
+    testWidgets(
+        'work_report git commit&push without bump version keeps original text',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final taskMessage = ChatMessage(
+        requestId: 'task-no-bump',
+        type: MessageType.task,
+        summary: 'Task summary',
+      );
+
+      await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('git commit&push'));
+      await tester.pumpAndSettle();
+
+      expect(mockChatProvider.confirmedTasks, hasLength(1));
+      expect(
+        mockChatProvider.confirmedTasks.single.$2,
+        'git commit & push current work, task is finished, standby.',
+      );
+    });
+
+    testWidgets(
+        'work_report with bump version checked prepends bump version before git commit&push',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final taskMessage = ChatMessage(
+        requestId: 'task-with-bump',
+        type: MessageType.task,
+        summary: 'Task summary',
+      );
+
+      await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
+
+      // Check bump version checkbox
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+
+      await tester.tap(find.text('git commit&push'));
+      await tester.pumpAndSettle();
+
+      expect(mockChatProvider.confirmedTasks, hasLength(1));
+      expect(
+        mockChatProvider.confirmedTasks.single.$2,
+        'bump version\ngit commit & push current work, task is finished, standby.',
+      );
+      // Checkbox resets after successful send
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
+    testWidgets(
+        'work_report composes custom input, bump version, then git commit&push',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final taskMessage = ChatMessage(
+        requestId: 'task-input-and-bump',
+        type: MessageType.task,
+        summary: 'Task summary',
+      );
+
+      await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'update changelog');
+      await tester.tap(find.text('bump version'));
+      await tester.pump();
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+
+      await tester.tap(find.text('git commit&push'));
+      await tester.pumpAndSettle();
+
+      expect(mockChatProvider.confirmedTasks, hasLength(1));
+      expect(
+        mockChatProvider.confirmedTasks.single.$2,
+        'update changelog\nbump version\ngit commit & push current work, task is finished, standby.',
+      );
+      expect(find.text('update changelog'), findsNothing);
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    });
+
+    testWidgets(
+        'work_report with bump version checked and manual send submits bump version',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final taskMessage = ChatMessage(
+        requestId: 'task-bump-only',
+        type: MessageType.task,
+        summary: 'Task summary',
+      );
+
+      await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('bump version'));
+      await tester.pump();
+
+      await tester.tap(find.text('发送'));
+      await tester.pumpAndSettle();
+
+      expect(mockChatProvider.confirmedTasks, hasLength(1));
+      expect(mockChatProvider.confirmedTasks.single.$2, 'bump version');
+    });
+
+    testWidgets('work_report bump version checkbox works in compact layout too',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final taskMessage = ChatMessage(
+        requestId: 'task-compact-bump',
+        type: MessageType.task,
+        summary: 'Task summary',
+      );
+
+      await tester.pumpWidget(buildTestWidget(taskMessage));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('bump version'));
+      await tester.pump();
+
+      final gitCommitBtn = find.text('git commit&push');
+      await tester.ensureVisible(gitCommitBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(gitCommitBtn);
+      await tester.pumpAndSettle();
+
+      expect(mockChatProvider.confirmedTasks, hasLength(1));
+      expect(
+        mockChatProvider.confirmedTasks.single.$2,
+        'bump version\ngit commit & push current work, task is finished, standby.',
+      );
     });
   });
 }

@@ -31,6 +31,7 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
   late FocusNode _focusNode;
   bool _isSubmitting = false;
   bool _isDragging = false;
+  bool _bumpVersion = false;
   int _lastPendingActionCount = 0;
   // -1 means no history selection (blank beyond newest)
   int _historyIndex = -1;
@@ -55,6 +56,9 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
 
   static const double _suggestOverlayGap = 8;
   static const double _suggestOverlayMaxHeight = 240;
+  static const String _bumpVersionText = 'bump version';
+  static const String _gitCommitAndPushReply =
+      'git commit & push current work, task is finished, standby.';
 
   _SuggestOverlayPlacement _computeSuggestOverlayPlacement(
     BuildContext overlayContext,
@@ -139,6 +143,14 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
   }
 
   ChatProvider? _chatProvider;
+
+  @override
+  void didUpdateWidget(covariant InlineReplyWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.message.id != oldWidget.message.id) {
+      _bumpVersion = false;
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -672,14 +684,24 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
 
   Future<void> _handleSubmit([String? quickReply]) async {
     final inputText = _controller.text.trim();
+    final includeBumpVersion =
+        widget.message.type == MessageType.task && _bumpVersion;
     var replyText = quickReply ?? inputText;
     var inputConsumed = quickReply == null;
-    // work_report 确认：点击快捷按钮时，把输入框内容放在快捷文本前面
-    if (quickReply != null &&
-        widget.message.type == MessageType.task &&
-        inputText.isNotEmpty) {
-      replyText = '$inputText\n$quickReply';
-      inputConsumed = true;
+    // work_report 确认：按顺序拼接 输入框内容 -> bump version（若勾选） -> 快捷文本（如 git commit & push）
+    if (widget.message.type == MessageType.task) {
+      final parts = <String>[];
+      if (inputText.isNotEmpty) {
+        parts.add(inputText);
+        inputConsumed = true;
+      }
+      if (includeBumpVersion) {
+        parts.add(_bumpVersionText);
+      }
+      if (quickReply != null) {
+        parts.add(quickReply);
+      }
+      replyText = parts.join('\n');
     }
     // If input is empty and no attachments, use default reply text
     if (replyText.isEmpty && _attachments.isEmpty) {
@@ -717,6 +739,8 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
       if (inputConsumed) {
         _controller.clear();
       }
+      // Reset work_report options after successful send
+      _bumpVersion = false;
       // Clear attachments after successful send
       _attachments.clear();
       // Clear saved draft after successful send
@@ -1021,6 +1045,12 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                 ),
                 const SizedBox(height: 4),
 
+                // Work report options
+                if (widget.message.type == MessageType.task) ...[
+                  _buildTaskOptions(context),
+                  const SizedBox(height: 4),
+                ],
+
                 // Action buttons
                 if (isCompact) ...[
                   const SizedBox(height: 4),
@@ -1066,7 +1096,7 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                           onPressed: _isSubmitting
                               ? null
                               : () => _handleSubmit(
-                                  'git commit & push current work, task is finished, standby.'),
+                                  _gitCommitAndPushReply),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 0),
@@ -1151,7 +1181,7 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
                                 onPressed: _isSubmitting
                                     ? null
                                     : () => _handleSubmit(
-                                        'git commit & push current work, task is finished, standby.'),
+                                        _gitCommitAndPushReply),
                                 icon: const Icon(Icons.commit, size: 16),
                                 label: const Text('git commit&push'),
                                 style: OutlinedButton.styleFrom(
@@ -1216,6 +1246,74 @@ class _InlineReplyWidgetState extends State<InlineReplyWidget> {
           ),
         );
       },
+    );
+  }
+
+  /// Build work_report option checkboxes (e.g. bump version)
+  Widget _buildTaskOptions(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: _isSubmitting
+                ? null
+                : () {
+                    _chatProvider?.touchUserActivity(
+                      widget.message,
+                      force: true,
+                    );
+                    setState(() {
+                      _bumpVersion = !_bumpVersion;
+                    });
+                  },
+            child: Padding(
+              padding: const EdgeInsets.only(right: 6, top: 2, bottom: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Checkbox(
+                      value: _bumpVersion,
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) {
+                              _chatProvider?.touchUserActivity(
+                                widget.message,
+                                force: true,
+                              );
+                              setState(() {
+                                _bumpVersion = value ?? false;
+                              });
+                            },
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _bumpVersionText,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight:
+                          _bumpVersion ? FontWeight.w600 : FontWeight.normal,
+                      color: _bumpVersion
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
