@@ -12,18 +12,19 @@ if [ ! -d "$BUNDLE_DIR" ]; then
 fi
 
 # Install desktop file
-DESKTOP_FILE="$BUNDLE_DIR/agentassistant-flutter.desktop"
+APP_ID="code.agentassistant.flutter.agentassistant-flutter"
+DESKTOP_FILE="$BUNDLE_DIR/${APP_ID}.desktop"
 if [ -f "$DESKTOP_FILE" ]; then
     # Update Exec path in desktop file to use absolute path
-    sed "s|Exec=agentassistant-flutter|Exec=$BUNDLE_DIR/agentassistant-flutter|g" "$DESKTOP_FILE" > /tmp/agentassistant-flutter.desktop
+    sed "s|Exec=agentassistant-flutter|Exec=$BUNDLE_DIR/agentassistant-flutter|g" "$DESKTOP_FILE" > "/tmp/${APP_ID}.desktop"
     
     # Update Icon path to use absolute path
-    sed -i "s|Icon=agentassistant-flutter|Icon=$BUNDLE_DIR/agent-assistant-icon.png|g" /tmp/agentassistant-flutter.desktop
+    sed -i "s|Icon=agentassistant-flutter|Icon=$BUNDLE_DIR/agent-assistant-icon.png|g" "/tmp/${APP_ID}.desktop"
     
     # Install to user's local applications
     mkdir -p ~/.local/share/applications
-    cp /tmp/agentassistant-flutter.desktop ~/.local/share/applications/
-    chmod +x ~/.local/share/applications/agentassistant-flutter.desktop
+    cp "/tmp/${APP_ID}.desktop" ~/.local/share/applications/
+    chmod +x ~/.local/share/applications/${APP_ID}.desktop
     
     echo "Desktop file installed to ~/.local/share/applications/"
     echo "The application should now appear in your application menu."

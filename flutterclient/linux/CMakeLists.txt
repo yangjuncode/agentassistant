@@ -128,7 +128,7 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/agent-assistant-icon.png"
   DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
 
 # Install the .desktop file.
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/agentassistant-flutter.desktop"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/${APPLICATION_ID}.desktop"
   DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
 
 # Install the AOT library on non-Debug builds only.

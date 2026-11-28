@@ -20,11 +20,12 @@
   1. 首先尝试从当前工作目录加载图标
   2. 如果失败，则从可执行文件所在目录加载
   3. 这确保了无论从哪里启动应用，图标都能正确显示
-- 图标会显示在窗口标题栏和任务栏中
+- 图标会显示在窗口标题栏中；X11 下通常也会影响任务栏
+- Wayland 下任务栏图标不使用 `gtk_window_set_icon()`，而是通过窗口的 xdg app_id 匹配同名 `.desktop` 文件
 
 ### 3. 桌面集成
 
-- 创建了 `.desktop` 文件：`linux/agentassistant-flutter.desktop`
+- 创建了 `.desktop` 文件：`linux/code.agentassistant.flutter.agentassistant-flutter.desktop`
 - 更新了 `linux/CMakeLists.txt` 以安装图标和 .desktop 文件
 - 创建了安装脚本：`install-linux.sh`
 
@@ -59,7 +60,7 @@
 设置完成后，图标将显示在：
 
 1. **窗口标题栏** - 应用窗口左上角
-2. **任务栏** - 当应用运行时
+2. **任务栏** - 当应用运行时（Wayland 下要求 `.desktop` 文件 basename 与应用的 xdg app_id 完全一致）
 3. **应用程序菜单** - 如果运行了 install-linux.sh
 
 ## 自定义图标
@@ -77,6 +78,7 @@
 - 推荐尺寸：128x128 像素
 - 图标文件在编译时被复制到 bundle 目录
 - .desktop 文件遵循 freedesktop.org 标准
+- 当前应用 ID 为 `code.agentassistant.flutter.agentassistant-flutter`，因此桌面文件也命名为 `code.agentassistant.flutter.agentassistant-flutter.desktop`
 
 ## 故障排除
 
@@ -96,7 +98,7 @@
 2. 检查 .desktop 文件：
 
    ```bash
-   cat ~/.local/share/applications/agentassistant-flutter.desktop
+   cat ~/.local/share/applications/code.agentassistant.flutter.agentassistant-flutter.desktop
    ```
 
 3. 更新桌面数据库（某些桌面环境需要）：
