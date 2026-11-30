@@ -126,3 +126,9 @@ func appendWindowsVirtualKey(inputs []windowsInput, virtualKey uint16) []windows
 		},
 	)
 }
+
+// isKDEWaylandDirectInputError 在 Windows 上永远为 false；
+// Linux 实现用于识别可能已经部分完成的 Wayland 直接输入错误。
+func isKDEWaylandDirectInputError(error) bool {
+	return false
+}

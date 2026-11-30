@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os/exec"
 	"runtime"
@@ -21,6 +22,10 @@ var (
 	executableOutput = func(path string, args ...string) ([]byte, error) {
 		return exec.Command(path, args...).Output()
 	}
+	readClipboard          = robotgo.ReadAll
+	writeClipboard         = robotgo.WriteAll
+	sendPaste              = sendPasteShortcut
+	inputTextViaKDEWayland = tryKDEWaylandTextInput
 )
 
 // linuxTerminalWindowClasses 收集常见的 Linux 终端窗口 WM_CLASS 名称，
@@ -50,16 +55,45 @@ var linuxTerminalWindowClassIDs = map[string]struct{}{
 	"org.wezfurlong.wezterm":   {},
 }
 
-// inputText 将文本输入到当前激活窗口。在非 Windows 平台上通过剪贴板粘贴实现：
+// kdeWaylandDirectInputError 标记 KDE Wayland 直接输入已经接管但执行失败。
+// 此时输入可能已部分完成，调用方不能再使用逐键输入兜底，否则可能重复输入。
+type kdeWaylandDirectInputError struct {
+	err error
+}
+
+func (e *kdeWaylandDirectInputError) Error() string {
+	return e.err.Error()
+}
+
+func (e *kdeWaylandDirectInputError) Unwrap() error {
+	return e.err
+}
+
+func isKDEWaylandDirectInputError(err error) bool {
+	var directErr *kdeWaylandDirectInputError
+	return errors.As(err, &directErr)
+}
+
+// inputText 将文本输入到当前激活窗口。Linux KDE Wayland 下优先通过
+// KWin EIS 直接输入 UTF-8 文本；其他非 Windows 平台通过剪贴板粘贴实现：
 // 先保存原剪贴板内容，写入待输入文本，发送粘贴快捷键，最后恢复剪贴板。
 func inputText(text string) error {
-	previous, readErr := robotgo.ReadAll()
-	if err := robotgo.WriteAll(text); err != nil {
+	if runtime.GOOS == "linux" {
+		if handled, err := inputTextViaKDEWayland(text); handled {
+			if err != nil {
+				return &kdeWaylandDirectInputError{err: err}
+			}
+			return nil
+		}
+	}
+
+	previous, readErr := readClipboard()
+	if err := writeClipboard(text); err != nil {
 		return fmt.Errorf("写入剪贴板: %w", err)
 	}
 	restore := func() {
 		if readErr == nil {
-			if err := robotgo.WriteAll(previous); err != nil {
+			if err := writeClipboard(previous); err != nil {
 				// 输入已经成功，恢复剪贴板失败不应造成重复输入。
 				return
 			}
@@ -67,7 +101,7 @@ func inputText(text string) error {
 	}
 
 	time.Sleep(40 * time.Millisecond)
-	if err := sendPasteShortcut(); err != nil {
+	if err := sendPaste(); err != nil {
 		restore()
 		return err
 	}

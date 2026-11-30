@@ -157,6 +157,24 @@ class SystemInputService {
     return toolName;
   }
 
+  /// 判断给定环境变量是否表示 KDE Plasma Wayland 会话。
+  /// KDE Wayland 下 agentassistant-input 优先走 KWin EIS 直输，不依赖 xdotool。
+  static bool isKDEWaylandSessionEnvironment(Map<String, String> environment) {
+    final desktop = (environment['XDG_CURRENT_DESKTOP'] ?? '').toLowerCase();
+    final isKDE = desktop.contains('kde') ||
+        (environment['KDE_SESSION_VERSION'] ?? '').isNotEmpty;
+    if (!isKDE) {
+      return false;
+    }
+
+    final sessionType = (environment['XDG_SESSION_TYPE'] ?? '').toLowerCase();
+    if (sessionType == 'wayland') {
+      return true;
+    }
+    return sessionType.isEmpty &&
+        (environment['WAYLAND_DISPLAY'] ?? '').isNotEmpty;
+  }
+
   static bool _isCommandAvailable(String command) {
     final pathEnv = Platform.environment['PATH'] ?? '';
     if (pathEnv.isEmpty) {
@@ -374,7 +392,8 @@ class SystemInputService {
       final inputTool = File(inputToolPath);
       final inputToolFound = await inputTool.exists();
 
-      final requiresXdotool = Platform.isLinux;
+      final requiresXdotool = Platform.isLinux &&
+          !isKDEWaylandSessionEnvironment(Platform.environment);
       final xdotoolInstalled =
           !requiresXdotool || _isCommandAvailable('xdotool');
 

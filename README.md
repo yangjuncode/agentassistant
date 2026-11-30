@@ -39,6 +39,10 @@ go build -o agentassistant-srv ./cmd/agentassistant-srv
 
 # Build the MCP server
 go build -o agentassistant-mcp ./cmd/agentassistant-mcp
+
+# 构建系统输入辅助工具（Linux 需要 libei 开发文件；
+# 详见 cmd/agentassistant-input/readme.md）
+go build -o agentassistant-input ./cmd/agentassistant-input
 ```
 
 ### 2. Start the Server

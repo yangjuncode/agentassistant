@@ -80,17 +80,15 @@ func main() {
 		}
 	}
 	if runtime.GOOS == "linux" {
-		restoreInputMethod := prepareEnglishInputMethod()
-		defer restoreInputMethod()
 		log.Printf("[DEBUG] Calling inputText() on Linux...")
 		if err := inputText(stringToType); err != nil {
 			log.Printf("[DEBUG] Linux inputText failed: %v", err)
-			if isASCIIOnly(stringToType) {
-				if err := typeWithNewlines(stringToType); err != nil {
+			if isASCIIOnly(stringToType) && !isKDEWaylandDirectInputError(err) {
+				if err := typeASCIIWithEnglishInputMethod(stringToType); err != nil {
 					log.Fatalf("Error typing ASCII string on Linux fallback: %v", err)
 				}
 			} else {
-				log.Fatalf("Error: Linux inputText failed for non-ASCII text: %v", err)
+				log.Fatalf("Error: Linux inputText failed: %v", err)
 			}
 		} else {
 			log.Printf("[DEBUG] Linux inputText completed successfully")
@@ -222,6 +220,14 @@ func runCommandOutput(timeout time.Duration, name string, args ...string) ([]byt
 		return nil, fmt.Errorf("command timed out after %v", timeout)
 	}
 	return out, nil
+}
+
+// typeASCIIWithEnglishInputMethod 只在需要逐键输入 ASCII 兜底时切换输入法。
+// 剪贴板粘贴和 KDE Wayland 直接输入都不依赖键盘输入法状态。
+func typeASCIIWithEnglishInputMethod(s string) error {
+	restoreInputMethod := prepareEnglishInputMethod()
+	defer restoreInputMethod()
+	return typeWithNewlines(s)
 }
 
 func isASCIIOnly(s string) bool {
