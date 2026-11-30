@@ -14,6 +14,8 @@ help:
 # Build all binaries
 build:
 	@mkdir -p bin/
+	@echo "Building web frontend required by agent assistant server..."
+	bash web/build.sh
 	@echo "Building agent assistant server..."
 	go build -o bin/agentassistant-srv ./cmd/agentassistant-srv
 	@echo "Building agent assistant MCP..."

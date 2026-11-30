@@ -33,6 +33,11 @@ go.work.sum
 
 bin/
 dist/
+# www/dist 是 Web 构建产物，但保留一个极小占位文件，确保干净检出时
+# go:embed dist 也能编译；真正的 Web 构建会覆盖/补齐其余文件。
+!www/dist/
+www/dist/*
+!www/dist/embed.keep
 cmd/agentassistant-mcp/agentassistant-mcp
 cmd/agentassistant-srv/agentassistant-srv
 cmd/agentassistant-input/agentassistant-input

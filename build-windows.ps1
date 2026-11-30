@@ -22,10 +22,15 @@ if ($LASTEXITCODE -ne 0) {
 # --- Build Go cmd binaries ---
 Write-Host ""
 Write-Host "===== Building Go cmd binaries ====="
-& powershell -NoProfile -ExecutionPolicy Bypass -File "$PROJECT_ROOT\build-cmd.ps1"
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "cmd build failed!"
-    exit 1
+$env:AGENTASSISTANT_SKIP_WEB_BUILD = "1"
+try {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File "$PROJECT_ROOT\build-cmd.ps1"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "cmd build failed!"
+        exit 1
+    }
+} finally {
+    Remove-Item Env:AGENTASSISTANT_SKIP_WEB_BUILD -ErrorAction SilentlyContinue
 }
 
 # --- Build Flutter Windows client ---

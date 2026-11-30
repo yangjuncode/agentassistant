@@ -34,8 +34,9 @@ Flutter Client / Web Interface (User)
 ### 1. Build the Components
 
 ```bash
-# Build the server
-go build -o agentassistant-srv ./cmd/agentassistant-srv
+# Build the server. The server embeds the web UI, so this script builds the
+# Quasar frontend into www/dist before compiling the Go binary.
+bash cmd/agentassistant-srv/build.sh
 
 # Build the MCP server
 go build -o agentassistant-mcp ./cmd/agentassistant-mcp
@@ -48,7 +49,7 @@ go build -o agentassistant-input ./cmd/agentassistant-input
 ### 2. Start the Server
 
 ```bash
-./agentassistant-srv
+./bin/agentassistant-srv
 ```
 
 The server will start on port 8080 and serve:
