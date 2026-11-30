@@ -6,22 +6,12 @@
         <div class="col">
           <h5 class="q-ma-none">Agent Assistant</h5>
           <div class="text-caption">
-            <q-icon
-              :name="connectionIcon"
-              :color="connectionColor"
-              class="q-mr-xs"
-            />
+            <q-icon :name="connectionIcon" :color="connectionColor" class="q-mr-xs" />
             {{ connectionStatus }}
           </div>
         </div>
         <div class="col-auto">
-          <q-btn
-            flat
-            round
-            icon="settings"
-            @click="showSettings = true"
-            class="q-mr-sm"
-          />
+          <q-btn flat round icon="settings" @click="showSettings = true" class="q-mr-sm" />
           <q-btn
             v-if="isConnected"
             flat
@@ -76,22 +66,21 @@
     </div>
 
     <!-- Pending Actions -->
-    <div v-if="pendingQuestions.length > 0 || pendingTasks.length > 0" class="pending-actions q-pa-md bg-orange-1">
+    <div
+      v-if="pendingQuestions.length > 0 || pendingTasks.length > 0"
+      class="pending-actions q-pa-md bg-orange-1"
+    >
       <div class="text-subtitle2 text-orange-8 q-mb-sm">
         <q-icon name="pending_actions" class="q-mr-xs" />
         待处理项目
       </div>
 
       <div v-if="pendingQuestions.length > 0" class="q-mb-sm">
-        <div class="text-body2 text-orange-7">
-          {{ pendingQuestions.length }} 个问题等待回复
-        </div>
+        <div class="text-body2 text-orange-7">{{ pendingQuestions.length }} 个问题等待回复</div>
       </div>
 
       <div v-if="pendingTasks.length > 0">
-        <div class="text-body2 text-orange-7">
-          {{ pendingTasks.length }} 个任务等待确认
-        </div>
+        <div class="text-body2 text-orange-7">{{ pendingTasks.length }} 个任务等待确认</div>
       </div>
     </div>
 
@@ -119,9 +108,23 @@
         </q-card-section>
 
         <q-card-section>
-          <nickname-settings
-            v-model="userNickname"
-            @save="handleNicknameSave"
+          <nickname-settings v-model="userNickname" @save="handleNicknameSave" />
+
+          <q-separator class="q-my-md" />
+          <div class="text-subtitle2">每次延长时间</div>
+          <div class="text-caption text-grey-7 q-mb-sm">
+            点击刷新按钮后，倒计时重置为
+            {{ formatExtensionSeconds(chatStore.timeoutExtensionSeconds) }}
+          </div>
+          <q-slider
+            :model-value="chatStore.timeoutExtensionSeconds"
+            :min="30"
+            :max="1800"
+            :step="30"
+            label
+            label-always
+            :label-value="formatExtensionSeconds(chatStore.timeoutExtensionSeconds)"
+            @update:model-value="handleTimeoutExtensionChange"
           />
         </q-card-section>
 
@@ -185,6 +188,18 @@ function handleConfirm(messageId: string, confirmText?: string) {
   chatStore.confirmTask(messageId, confirmText);
 }
 
+function formatExtensionSeconds(seconds: number): string {
+  if (seconds < 60) return `${seconds}秒`;
+  const minutes = seconds / 60;
+  return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)}分钟`;
+}
+
+function handleTimeoutExtensionChange(value: number | null) {
+  if (value !== null) {
+    chatStore.setTimeoutExtensionSeconds(value);
+  }
+}
+
 function handleNicknameSave(nickname: string) {
   chatStore.setNickname(nickname);
   // The setNickname method now automatically updates the server if connected
@@ -206,7 +221,7 @@ async function initializeConnection(token: string): Promise<void> {
   const wsUrl = buildWebSocketUrl();
   console.log('Connecting to WebSocket:', wsUrl);
 
-  return chatStore.initializeWebSocket(token, wsUrl).catch(error => {
+  return chatStore.initializeWebSocket(token, wsUrl).catch((error) => {
     console.error('Failed to connect to WebSocket:', error);
   });
 }
@@ -216,13 +231,17 @@ function scrollToBottom() {
     if (messagesContainer.value) {
       messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
     }
-  }).catch(err => console.error('scrollToBottom nextTick error:', err));
+  }).catch((err) => console.error('scrollToBottom nextTick error:', err));
 }
 
 // Watch for new messages and scroll to bottom
-watch(messages, () => {
-  scrollToBottom();
-}, { deep: true });
+watch(
+  messages,
+  () => {
+    scrollToBottom();
+  },
+  { deep: true },
+);
 
 // Lifecycle
 onMounted(async () => {

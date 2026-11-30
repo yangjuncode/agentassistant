@@ -15,13 +15,14 @@ export const WebSocketCommands = {
   USER_CONNECTION_STATUS_NOTIFICATION: 'UserConnectionStatusNotification',
   RESET_TIMEOUT: 'ResetTimeout',
   RESET_TIMEOUT_RESPONSE: 'ResetTimeoutResponse',
+  REQUEST_TIMEOUT_UPDATED: 'RequestTimeoutUpdated',
   FORWARD_STATE_QUERY: 'ForwardStateQuery',
   FORWARD_STATE_QUERY_RESPONSE: 'ForwardStateQueryResponse',
   FORWARD_STATE_CHANGED: 'ForwardStateChanged',
-  FORWARD_DELIVERY_ERROR: 'ForwardDeliveryError'
+  FORWARD_DELIVERY_ERROR: 'ForwardDeliveryError',
 } as const;
 
-export type WebSocketCommand = typeof WebSocketCommands[keyof typeof WebSocketCommands];
+export type WebSocketCommand = (typeof WebSocketCommands)[keyof typeof WebSocketCommands];
 
 // Connection states
 export enum ConnectionState {
@@ -29,7 +30,7 @@ export enum ConnectionState {
   CONNECTING = 'connecting',
   CONNECTED = 'connected',
   RECONNECTING = 'reconnecting',
-  ERROR = 'error'
+  ERROR = 'error',
 }
 
 // Message content types
@@ -37,7 +38,7 @@ export enum ContentType {
   TEXT = 1,
   IMAGE = 2,
   AUDIO = 3,
-  EMBEDDED_RESOURCE = 4
+  EMBEDDED_RESOURCE = 4,
 }
 
 // Utility types

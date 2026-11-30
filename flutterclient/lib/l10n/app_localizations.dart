@@ -1366,6 +1366,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable autostart / background permission (required on some devices)'**
   String get openAppSettingsDesc;
+
+  /// No description provided for @timeoutExtensionSecondsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout extension'**
+  String get timeoutExtensionSecondsTitle;
+
+  /// No description provided for @timeoutExtensionSecondsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'After tapping refresh, the countdown resets to {duration}'**
+  String timeoutExtensionSecondsDesc(String duration);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(String minutes);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String durationSeconds(int seconds);
+
+  /// No description provided for @autoCancelIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-cancel in {time}'**
+  String autoCancelIn(String time);
+
+  /// No description provided for @extendTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend wait'**
+  String get extendTimeout;
+
+  /// No description provided for @extendTimeoutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep active: reset countdown to {duration}'**
+  String extendTimeoutTooltip(String duration);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

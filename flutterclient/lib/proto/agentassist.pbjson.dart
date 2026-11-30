@@ -231,6 +231,7 @@ const AskQuestionRequest$json = {
     },
     {'1': 'Timestamp', '3': 4, '4': 1, '5': 3, '10': 'Timestamp'},
     {'1': 'SessionId', '3': 5, '4': 1, '5': 9, '10': 'SessionId'},
+    {'1': 'ExpiresAt', '3': 6, '4': 1, '5': 3, '10': 'ExpiresAt'},
   ],
 };
 
@@ -239,7 +240,8 @@ final $typed_data.Uint8List askQuestionRequestDescriptor = $convert.base64Decode
     'ChJBc2tRdWVzdGlvblJlcXVlc3QSDgoCSUQYASABKAlSAklEEhwKCVVzZXJUb2tlbhgCIAEoCV'
     'IJVXNlclRva2VuEkEKB1JlcXVlc3QYAyABKAsyJy5hZ2VudGFzc2lzdHByb3RvLk1jcEFza1F1'
     'ZXN0aW9uUmVxdWVzdFIHUmVxdWVzdBIcCglUaW1lc3RhbXAYBCABKANSCVRpbWVzdGFtcBIcCg'
-    'lTZXNzaW9uSWQYBSABKAlSCVNlc3Npb25JZA==');
+    'lTZXNzaW9uSWQYBSABKAlSCVNlc3Npb25JZBIcCglFeHBpcmVzQXQYBiABKANSCUV4cGlyZXNB'
+    'dA==');
 
 @$core.Deprecated('Use askQuestionResponseDescriptor instead')
 const AskQuestionResponse$json = {
@@ -328,6 +330,7 @@ const WorkReportRequest$json = {
     },
     {'1': 'Timestamp', '3': 4, '4': 1, '5': 3, '10': 'Timestamp'},
     {'1': 'SessionId', '3': 5, '4': 1, '5': 9, '10': 'SessionId'},
+    {'1': 'ExpiresAt', '3': 6, '4': 1, '5': 3, '10': 'ExpiresAt'},
   ],
 };
 
@@ -336,7 +339,7 @@ final $typed_data.Uint8List workReportRequestDescriptor = $convert.base64Decode(
     'ChFXb3JrUmVwb3J0UmVxdWVzdBIOCgJJRBgBIAEoCVICSUQSHAoJVXNlclRva2VuGAIgASgJUg'
     'lVc2VyVG9rZW4SQAoHUmVxdWVzdBgDIAEoCzImLmFnZW50YXNzaXN0cHJvdG8uTWNwV29ya1Jl'
     'cG9ydFJlcXVlc3RSB1JlcXVlc3QSHAoJVGltZXN0YW1wGAQgASgDUglUaW1lc3RhbXASHAoJU2'
-    'Vzc2lvbklkGAUgASgJUglTZXNzaW9uSWQ=');
+    'Vzc2lvbklkGAUgASgJUglTZXNzaW9uSWQSHAoJRXhwaXJlc0F0GAYgASgDUglFeHBpcmVzQXQ=');
 
 @$core.Deprecated('Use workReportResponseDescriptor instead')
 const WorkReportResponse$json = {
@@ -521,6 +524,7 @@ const PendingMessage$json = {
     },
     {'1': 'created_at', '3': 4, '4': 1, '5': 3, '10': 'createdAt'},
     {'1': 'timeout', '3': 5, '4': 1, '5': 5, '10': 'timeout'},
+    {'1': 'expires_at', '3': 6, '4': 1, '5': 3, '10': 'expiresAt'},
   ],
 };
 
@@ -531,7 +535,7 @@ final $typed_data.Uint8List pendingMessageDescriptor = $convert.base64Decode(
     'blJlcXVlc3RSEmFza1F1ZXN0aW9uUmVxdWVzdBJTChN3b3JrX3JlcG9ydF9yZXF1ZXN0GAMgAS'
     'gLMiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdFIRd29ya1JlcG9ydFJlcXVl'
     'c3QSHQoKY3JlYXRlZF9hdBgEIAEoA1IJY3JlYXRlZEF0EhgKB3RpbWVvdXQYBSABKAVSB3RpbW'
-    'VvdXQ=');
+    'VvdXQSHQoKZXhwaXJlc19hdBgGIAEoA1IJZXhwaXJlc0F0');
 
 @$core.Deprecated('Use getPendingMessagesResponseDescriptor instead')
 const GetPendingMessagesResponse$json = {
@@ -607,13 +611,14 @@ const ResetTimeoutRequest$json = {
   '1': 'ResetTimeoutRequest',
   '2': [
     {'1': 'RequestId', '3': 1, '4': 1, '5': 9, '10': 'RequestId'},
+    {'1': 'extend_by_seconds', '3': 2, '4': 1, '5': 5, '10': 'extendBySeconds'},
   ],
 };
 
 /// Descriptor for `ResetTimeoutRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List resetTimeoutRequestDescriptor =
-    $convert.base64Decode(
-        'ChNSZXNldFRpbWVvdXRSZXF1ZXN0EhwKCVJlcXVlc3RJZBgBIAEoCVIJUmVxdWVzdElk');
+final $typed_data.Uint8List resetTimeoutRequestDescriptor = $convert.base64Decode(
+    'ChNSZXNldFRpbWVvdXRSZXF1ZXN0EhwKCVJlcXVlc3RJZBgBIAEoCVIJUmVxdWVzdElkEioKEW'
+    'V4dGVuZF9ieV9zZWNvbmRzGAIgASgFUg9leHRlbmRCeVNlY29uZHM=');
 
 @$core.Deprecated('Use resetTimeoutResponseDescriptor instead')
 const ResetTimeoutResponse$json = {
@@ -628,6 +633,47 @@ const ResetTimeoutResponse$json = {
 final $typed_data.Uint8List resetTimeoutResponseDescriptor = $convert.base64Decode(
     'ChRSZXNldFRpbWVvdXRSZXNwb25zZRIcCglSZXF1ZXN0SWQYASABKAlSCVJlcXVlc3RJZBIYCg'
     'dTdWNjZXNzGAIgASgIUgdTdWNjZXNz');
+
+@$core.Deprecated('Use requestTimeoutUpdatedNotificationDescriptor instead')
+const RequestTimeoutUpdatedNotification$json = {
+  '1': 'RequestTimeoutUpdatedNotification',
+  '2': [
+    {'1': 'request_id', '3': 1, '4': 1, '5': 9, '10': 'requestId'},
+    {'1': 'message_type', '3': 2, '4': 1, '5': 9, '10': 'messageType'},
+    {'1': 'expires_at', '3': 3, '4': 1, '5': 3, '10': 'expiresAt'},
+    {
+      '1': 'absolute_expires_at',
+      '3': 4,
+      '4': 1,
+      '5': 3,
+      '10': 'absoluteExpiresAt'
+    },
+    {
+      '1': 'inactivity_timeout',
+      '3': 5,
+      '4': 1,
+      '5': 5,
+      '10': 'inactivityTimeout'
+    },
+    {
+      '1': 'last_extension_seconds',
+      '3': 6,
+      '4': 1,
+      '5': 5,
+      '10': 'lastExtensionSeconds'
+    },
+    {'1': 'manual_extension', '3': 7, '4': 1, '5': 8, '10': 'manualExtension'},
+  ],
+};
+
+/// Descriptor for `RequestTimeoutUpdatedNotification`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List requestTimeoutUpdatedNotificationDescriptor = $convert.base64Decode(
+    'CiFSZXF1ZXN0VGltZW91dFVwZGF0ZWROb3RpZmljYXRpb24SHQoKcmVxdWVzdF9pZBgBIAEoCV'
+    'IJcmVxdWVzdElkEiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSHQoKZXhwaXJl'
+    'c19hdBgDIAEoA1IJZXhwaXJlc0F0Ei4KE2Fic29sdXRlX2V4cGlyZXNfYXQYBCABKANSEWFic2'
+    '9sdXRlRXhwaXJlc0F0Ei0KEmluYWN0aXZpdHlfdGltZW91dBgFIAEoBVIRaW5hY3Rpdml0eVRp'
+    'bWVvdXQSNAoWbGFzdF9leHRlbnNpb25fc2Vjb25kcxgGIAEoBVIUbGFzdEV4dGVuc2lvblNlY2'
+    '9uZHMSKQoQbWFudWFsX2V4dGVuc2lvbhgHIAEoCFIPbWFudWFsRXh0ZW5zaW9u');
 
 @$core.Deprecated('Use requestStatusRequestDescriptor instead')
 const RequestStatusRequest$json = {
@@ -1158,6 +1204,14 @@ const WebsocketMessage$json = {
       '6': '.agentassistproto.ResetTimeoutResponse',
       '10': 'ResetTimeoutResponse'
     },
+    {
+      '1': 'RequestTimeoutUpdatedNotification',
+      '3': 31,
+      '4': 1,
+      '5': 11,
+      '6': '.agentassistproto.RequestTimeoutUpdatedNotification',
+      '10': 'RequestTimeoutUpdatedNotification'
+    },
     {'1': 'StrParam', '3': 12, '4': 1, '5': 9, '10': 'StrParam'},
     {'1': 'Nickname', '3': 18, '4': 1, '5': 9, '10': 'Nickname'},
   ],
@@ -1204,8 +1258,10 @@ final $typed_data.Uint8List websocketMessageDescriptor = $convert.base64Decode(
     'b3RpZmljYXRpb24SVwoTUmVzZXRUaW1lb3V0UmVxdWVzdBgdIAEoCzIlLmFnZW50YXNzaXN0cH'
     'JvdG8uUmVzZXRUaW1lb3V0UmVxdWVzdFITUmVzZXRUaW1lb3V0UmVxdWVzdBJaChRSZXNldFRp'
     'bWVvdXRSZXNwb25zZRgeIAEoCzImLmFnZW50YXNzaXN0cHJvdG8uUmVzZXRUaW1lb3V0UmVzcG'
-    '9uc2VSFFJlc2V0VGltZW91dFJlc3BvbnNlEhoKCFN0clBhcmFtGAwgASgJUghTdHJQYXJhbRIa'
-    'CghOaWNrbmFtZRgSIAEoCVIITmlja25hbWU=');
+    '9uc2VSFFJlc2V0VGltZW91dFJlc3BvbnNlEoEBCiFSZXF1ZXN0VGltZW91dFVwZGF0ZWROb3Rp'
+    'ZmljYXRpb24YHyABKAsyMy5hZ2VudGFzc2lzdHByb3RvLlJlcXVlc3RUaW1lb3V0VXBkYXRlZE'
+    '5vdGlmaWNhdGlvblIhUmVxdWVzdFRpbWVvdXRVcGRhdGVkTm90aWZpY2F0aW9uEhoKCFN0clBh'
+    'cmFtGAwgASgJUghTdHJQYXJhbRIaCghOaWNrbmFtZRgSIAEoCVIITmlja25hbWU=');
 
 const $core.Map<$core.String, $core.dynamic> SrvAgentAssistServiceBase$json = {
   '1': 'SrvAgentAssist',

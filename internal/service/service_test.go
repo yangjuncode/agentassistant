@@ -419,6 +419,73 @@ func TestAskQuestion_AbsoluteLifetimeCapsResets(t *testing.T) {
 	}
 }
 
+// TestAskQuestion_ManualExtensionOutlivesOriginalTimeout covers the refresh
+// button semantics: even when the agent supplied a very small timeout, the user
+// can explicitly extend the wait and the RPC must not expire on the original clock.
+func TestAskQuestion_ManualExtensionOutlivesOriginalTimeout(t *testing.T) {
+	requestTestClock(t, 10*time.Millisecond)
+	svc := NewAgentAssistService()
+
+	out := askQuestionWithTimeout(t, svc, "req-manual-extension", 2) // 20ms original window
+	waitPending(t, svc.broadcaster, "req-manual-extension")
+
+	time.Sleep(10 * time.Millisecond)
+	if !svc.broadcaster.ExtendRequestTimeout("req-manual-extension", "test-token", 10) {
+		t.Fatal("manual extension rejected for a pending request")
+	}
+
+	// 30ms 已超过原始 20ms；若手动续期没有作用，RPC 早已超时返回。
+	time.Sleep(30 * time.Millisecond)
+	assertStillWaiting(t, out, "after manual extension beyond the original timeout")
+
+	svc.broadcaster.HandleResponse("req-manual-extension", &WebResponse{
+		Contents: []*agentassistproto.McpResultContent{CreateTextContent("reply after manual extension")},
+	})
+	select {
+	case res := <-out:
+		if res.err != nil {
+			t.Fatalf("unexpected error: %v", res.err)
+		}
+		if res.resp.Msg.IsError {
+			t.Fatalf("expected success, got %+v", res.resp.Msg.Meta)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("request never completed")
+	}
+}
+
+// TestPendingMessagesExposeAuthoritativeExpiry ensures reconnecting clients can
+// recover the current server-side expiry instead of reconstructing a stale one
+// from the original timeout.
+func TestPendingMessagesExposeAuthoritativeExpiry(t *testing.T) {
+	requestTestClock(t, 10*time.Millisecond)
+	svc := NewAgentAssistService()
+
+	out := askQuestionWithTimeout(t, svc, "req-pending-expiry", 100)
+	waitPending(t, svc.broadcaster, "req-pending-expiry")
+
+	if !svc.broadcaster.ExtendRequestTimeout("req-pending-expiry", "test-token", 200) {
+		t.Fatal("manual extension rejected")
+	}
+
+	pending := svc.broadcaster.GetPendingMessages("test-token")
+	if len(pending) != 1 {
+		t.Fatalf("expected one pending message, got %d", len(pending))
+	}
+	if pending[0].ExpiresAt == 0 {
+		t.Fatal("pending message must expose the authoritative expiry")
+	}
+
+	svc.broadcaster.HandleResponse("req-pending-expiry", &WebResponse{
+		Contents: []*agentassistproto.McpResultContent{CreateTextContent("ok")},
+	})
+	select {
+	case <-out:
+	case <-time.After(2 * time.Second):
+		t.Fatal("request never completed")
+	}
+}
+
 func TestWorkReport_InactivityTimeoutReset(t *testing.T) {
 	requestTestClock(t, 10*time.Millisecond)
 	svc := NewAgentAssistService()

@@ -325,15 +325,23 @@ abstract class WsTransport {
   /// Ask the server to restart the inactivity timeout of [requestId] because
   /// the user is actively working on it.
   ///
+  /// [extendBySeconds] 为刷新按钮的手动续期秒数；空值或 0 表示普通用户活动。
   /// Only the structured field is sent: the server treats `StrParam` as a
   /// legacy fallback, so filling both would just bloat every frame.
-  Future<void> sendResetTimeout(String requestId) async {
+  Future<void> sendResetTimeout(String requestId,
+      {int? extendBySeconds}) async {
+    final request = ResetTimeoutRequest()..requestId = requestId;
+    if (extendBySeconds != null && extendBySeconds > 0) {
+      request.extendBySeconds = extendBySeconds;
+    }
     final message = WebsocketMessage()
       ..cmd = WebSocketCommands.resetTimeout
-      ..resetTimeoutRequest = (ResetTimeoutRequest()..requestId = requestId);
+      ..resetTimeoutRequest = request;
 
     await sendFrame(message);
-    _logger.d('Sent ResetTimeout request for $requestId');
+    _logger.d(
+      'Sent ResetTimeout request for $requestId (extendBySeconds=$extendBySeconds)',
+    );
   }
 
   /// Check message validity

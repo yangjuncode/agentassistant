@@ -33,6 +33,7 @@ public interface WebsocketMessageOrBuilder extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -62,6 +63,7 @@ public interface WebsocketMessageOrBuilder extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -468,6 +470,25 @@ public interface WebsocketMessageOrBuilder extends
    * @return The resetTimeoutResponse.
    */
   code.agentassistant.flutter.flutterclient.proto.ResetTimeoutResponse getResetTimeoutResponse();
+
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   * @return Whether the requestTimeoutUpdatedNotification field is set.
+   */
+  boolean hasRequestTimeoutUpdatedNotification();
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   * @return The requestTimeoutUpdatedNotification.
+   */
+  code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification getRequestTimeoutUpdatedNotification();
 
   /**
    * <pre>

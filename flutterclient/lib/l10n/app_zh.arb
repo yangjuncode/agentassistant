@@ -245,5 +245,12 @@
   "batteryOptimizationOn": "电池优化生效中，系统可能会断开后台连接",
   "batteryOptimizationOff": "已忽略电池优化",
   "openAppSettings": "应用系统设置",
-  "openAppSettingsDesc": "手动开启自启动/后台运行权限（部分机型需要）"
+  "openAppSettingsDesc": "手动开启自启动/后台运行权限（部分机型需要）",
+  "timeoutExtensionSecondsTitle": "每次延长时间",
+  "timeoutExtensionSecondsDesc": "点击刷新按钮后，倒计时重置为 {duration}",
+  "durationMinutes": "{minutes} 分钟",
+  "durationSeconds": "{seconds} 秒",
+  "autoCancelIn": "{time} 后自动取消",
+  "extendTimeout": "延长等待",
+  "extendTimeoutTooltip": "保持活动：倒计时重置为 {duration}"
 }

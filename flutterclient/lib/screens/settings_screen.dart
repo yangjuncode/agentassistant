@@ -21,6 +21,7 @@ import '../widgets/settings/suffix_text_settings.dart';
 import '../widgets/settings/slash_command_completion_settings.dart';
 import '../widgets/server_status_icon.dart';
 import '../widgets/settings/language_settings.dart';
+import '../widgets/timeout_countdown.dart';
 import 'login_screen.dart';
 
 /// Settings screen for Agent Assistant
@@ -731,6 +732,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.more_time),
+                      title: Text(l10n.timeoutExtensionSecondsTitle),
+                      subtitle: Text(
+                        l10n.timeoutExtensionSecondsDesc(
+                          formatTimeoutExtensionSeconds(
+                            l10n,
+                            chatProvider.timeoutExtensionSeconds,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Slider(
+                      value: chatProvider.timeoutExtensionSeconds.toDouble(),
+                      min: AppConfig.minTimeoutExtensionSeconds.toDouble(),
+                      max: AppConfig.maxTimeoutExtensionSeconds.toDouble(),
+                      divisions: ((AppConfig.maxTimeoutExtensionSeconds -
+                                  AppConfig.minTimeoutExtensionSeconds) ~/
+                              30)
+                          .toInt(),
+                      label: formatTimeoutExtensionSeconds(
+                        l10n,
+                        chatProvider.timeoutExtensionSeconds,
+                      ),
+                      onChanged: (value) {
+                        chatProvider.setTimeoutExtensionSeconds(value.round());
+                      },
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.timer),
                       title: Text(l10n.chatAutoSendInterval),

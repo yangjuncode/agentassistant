@@ -48,6 +48,19 @@ type pendingRequest struct {
 	timeout      int    // inactivity timeout, in requestTimeoutUnit units
 	responseChan chan *WebResponse
 	resetChan    chan struct{}
+	timeoutState *RequestTimeoutState
+}
+
+// restartTimer 把定时器调整到共享状态中的最新截止时间。负 duration 会立即
+// 触发，这正好覆盖“更新发生时已经过期”的竞态。
+func restartTimer(timer *time.Timer, expiresAt time.Time) {
+	if !timer.Stop() {
+		select {
+		case <-timer.C:
+		default:
+		}
+	}
+	timer.Reset(time.Until(expiresAt))
 }
 
 // awaitPendingReply blocks until the user replies, the inactivity timer fires,
@@ -56,14 +69,22 @@ type pendingRequest struct {
 // Returns (response, nil) on a reply and (nil, failure) otherwise. The failure
 // has already been propagated to web clients via CancelRequest.
 func (s *AgentAssistService) awaitPendingReply(ctx context.Context, p pendingRequest) (*WebResponse, *waitFailure) {
-	inactivity := time.Duration(p.timeout) * requestTimeoutUnit
 	timeoutMessage := fmt.Sprintf("Request timed out after %d seconds of inactivity", p.timeout)
 
-	timer := time.NewTimer(inactivity)
-	defer timer.Stop()
+	if p.timeoutState == nil {
+		// 防御性兜底：正常路径总会在广播前创建共享状态。
+		now := time.Now()
+		p.timeoutState = NewRequestTimeoutState(
+			now,
+			time.Duration(p.timeout)*requestTimeoutUnit,
+			p.timeout,
+			requestAbsoluteLifetime,
+		)
+	}
 
-	deadline := time.NewTimer(requestAbsoluteLifetime)
-	defer deadline.Stop()
+	expiresAt, _, _ := p.timeoutState.Snapshot()
+	timer := time.NewTimer(time.Until(expiresAt))
+	defer timer.Stop()
 
 	for {
 		select {
@@ -71,35 +92,36 @@ func (s *AgentAssistService) awaitPendingReply(ctx context.Context, p pendingReq
 			return response, nil
 
 		case <-p.resetChan:
-			// The user is working on this request: restart the inactivity
-			// window with the FULL timeout (not the remaining part), and leave
-			// the absolute deadline untouched.
-			log.Printf("%s request %s: user activity, restarting inactivity timer (%ds)",
-				p.messageType, p.id, p.timeout)
-			if !timer.Stop() {
-				// Drain a value that already fired so Reset starts cleanly.
-				select {
-				case <-timer.C:
-				default:
-				}
-			}
-			timer.Reset(inactivity)
+			// 共享状态已经在广播器中更新；这里只负责把本 goroutine 的定时器
+			// 对齐到最新权威截止时间。普通活动和手动续期都走同一路径。
+			expiresAt, _, _ := p.timeoutState.Snapshot()
+			log.Printf("%s request %s: timeout updated, expires at %s",
+				p.messageType, p.id, expiresAt.Format(time.RFC3339))
+			restartTimer(timer, expiresAt)
 
 		case <-timer.C:
+			now := time.Now()
+			expiresAt, absoluteExpiresAt, _ := p.timeoutState.Snapshot()
+			if now.Before(expiresAt) {
+				// 定时器与共享状态之间存在短暂竞态：状态已经前进，但唤醒信号
+				// 尚未被处理。按剩余时间重新等待，而不是错误地取消请求。
+				restartTimer(timer, expiresAt)
+				continue
+			}
+
+			if !now.Before(absoluteExpiresAt) {
+				message := fmt.Sprintf("Request expired: maximum lifetime of %s exceeded despite user activity",
+					requestAbsoluteLifetime)
+				log.Printf("%s request %s hit the absolute lifetime cap (%s)",
+					p.messageType, p.id, requestAbsoluteLifetime)
+				s.broadcaster.CancelRequest(p.id, message, p.messageType, CancelReasonTimeout)
+				return nil, &waitFailure{ErrorCode: "expired", Message: message}
+			}
+
 			log.Printf("%s request %s timed out after %d seconds of inactivity",
 				p.messageType, p.id, p.timeout)
 			s.broadcaster.CancelRequest(p.id, timeoutMessage, p.messageType, CancelReasonTimeout)
 			return nil, &waitFailure{ErrorCode: "timeout", Message: timeoutMessage}
-
-		case <-deadline.C:
-			// Activity kept the request alive, but a request must not live for
-			// ever: bound the total lifetime.
-			message := fmt.Sprintf("Request expired: maximum lifetime of %s exceeded despite user activity",
-				requestAbsoluteLifetime)
-			log.Printf("%s request %s hit the absolute lifetime cap (%s)",
-				p.messageType, p.id, requestAbsoluteLifetime)
-			s.broadcaster.CancelRequest(p.id, message, p.messageType, CancelReasonTimeout)
-			return nil, &waitFailure{ErrorCode: "expired", Message: message}
 
 		case <-ctx.Done():
 			// The RPC caller went away (MCP process exited or gave up).
@@ -170,17 +192,27 @@ func (s *AgentAssistService) AskQuestion(
 	log.Printf("Received AskQuestion request: ProjectDirectory=%s, Questions=%d, Timeout=%d",
 		req.Msg.Request.ProjectDirectory, len(req.Msg.Request.Questions), req.Msg.Request.Timeout)
 
-	// Set default timeout if not provided
+	// Set default timeout if not provided. 同时写回请求对象：客户端需要用它
+	// 展示倒计时，否则 agent 未显式传 timeout 时客户端无法知道默认值。
 	timeout := int(req.Msg.Request.Timeout)
 	if timeout <= 0 {
 		timeout = defaultAskQuestionTimeout
 	}
+	req.Msg.Request.Timeout = int32(timeout)
 
 	// Create WebsocketMessage for web users
 	requestID := req.Msg.ID
 
-	// Set timestamp
-	req.Msg.Timestamp = time.Now().UnixMilli()
+	// Set timestamp and initialize the server-authoritative expiry.
+	createdAt := time.Now()
+	req.Msg.Timestamp = createdAt.UnixMilli()
+	timeoutState := NewRequestTimeoutState(
+		createdAt,
+		time.Duration(timeout)*requestTimeoutUnit,
+		timeout,
+		requestAbsoluteLifetime,
+	)
+	req.Msg.ExpiresAt = timeoutState.ExpiresAtUnixMilli()
 
 	websocketMessage := &agentassistproto.WebsocketMessage{
 		Cmd:                "AskQuestion",
@@ -191,7 +223,7 @@ func (s *AgentAssistService) AskQuestion(
 	responseChan := make(chan *WebResponse, 1)
 
 	// Broadcast to web users with token filtering and get reset channel
-	resetChan := s.broadcaster.BroadcastToToken(websocketMessage, req.Msg.UserToken, responseChan)
+	resetChan := s.broadcaster.BroadcastToToken(websocketMessage, req.Msg.UserToken, responseChan, timeoutState)
 
 	response, failure := s.awaitPendingReply(ctx, pendingRequest{
 		id:           requestID,
@@ -199,6 +231,7 @@ func (s *AgentAssistService) AskQuestion(
 		timeout:      timeout,
 		responseChan: responseChan,
 		resetChan:    resetChan,
+		timeoutState: timeoutState,
 	})
 	if failure != nil {
 		return &connect.Response[agentassistproto.AskQuestionResponse]{
@@ -258,17 +291,27 @@ func (s *AgentAssistService) WorkReport(
 	log.Printf("Received WorkReport request: ProjectDirectory=%s, Summary=%s, Timeout=%d",
 		req.Msg.Request.ProjectDirectory, req.Msg.Request.Summary, req.Msg.Request.Timeout)
 
-	// Set default timeout if not provided
+	// Set default timeout if not provided. 同时写回请求对象，让客户端总能
+	// 得到实际生效的 timeout。
 	timeout := int(req.Msg.Request.Timeout)
 	if timeout <= 0 {
 		timeout = defaultWorkReportTimeout
 	}
+	req.Msg.Request.Timeout = int32(timeout)
 
 	// Create WebsocketMessage for web users
 	requestID := req.Msg.ID
 
-	// Set timestamp
-	req.Msg.Timestamp = time.Now().UnixMilli()
+	// Set timestamp and initialize the server-authoritative expiry.
+	createdAt := time.Now()
+	req.Msg.Timestamp = createdAt.UnixMilli()
+	timeoutState := NewRequestTimeoutState(
+		createdAt,
+		time.Duration(timeout)*requestTimeoutUnit,
+		timeout,
+		requestAbsoluteLifetime,
+	)
+	req.Msg.ExpiresAt = timeoutState.ExpiresAtUnixMilli()
 
 	websocketMessage := &agentassistproto.WebsocketMessage{
 		Cmd:               "WorkReport",
@@ -279,7 +322,7 @@ func (s *AgentAssistService) WorkReport(
 	responseChan := make(chan *WebResponse, 1)
 
 	// Broadcast to web users with token filtering and get reset channel
-	resetChan := s.broadcaster.BroadcastToToken(websocketMessage, req.Msg.UserToken, responseChan)
+	resetChan := s.broadcaster.BroadcastToToken(websocketMessage, req.Msg.UserToken, responseChan, timeoutState)
 
 	response, failure := s.awaitPendingReply(ctx, pendingRequest{
 		id:           requestID,
@@ -287,6 +330,7 @@ func (s *AgentAssistService) WorkReport(
 		timeout:      timeout,
 		responseChan: responseChan,
 		resetChan:    resetChan,
+		timeoutState: timeoutState,
 	})
 	if failure != nil {
 		return &connect.Response[agentassistproto.WorkReportResponse]{

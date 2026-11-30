@@ -45,6 +45,7 @@ public  final class WebsocketMessage extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -77,6 +78,7 @@ public  final class WebsocketMessage extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -110,6 +112,7 @@ public  final class WebsocketMessage extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -144,6 +147,7 @@ public  final class WebsocketMessage extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -175,6 +179,7 @@ public  final class WebsocketMessage extends
    * ResetTimeout: reset inactivity timeout of a pending request (client
    * activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    * </pre>
    *
    * <code>string Cmd = 1;</code>
@@ -1594,6 +1599,73 @@ public  final class WebsocketMessage extends
     bitField0_ = (bitField0_ & ~0x00100000);
   }
 
+  public static final int REQUESTTIMEOUTUPDATEDNOTIFICATION_FIELD_NUMBER = 31;
+  private code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification requestTimeoutUpdatedNotification_;
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   */
+  @java.lang.Override
+  public boolean hasRequestTimeoutUpdatedNotification() {
+    return ((bitField0_ & 0x00200000) != 0);
+  }
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   */
+  @java.lang.Override
+  public code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification getRequestTimeoutUpdatedNotification() {
+    return requestTimeoutUpdatedNotification_ == null ? code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification.getDefaultInstance() : requestTimeoutUpdatedNotification_;
+  }
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   */
+  private void setRequestTimeoutUpdatedNotification(code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification value) {
+    java.util.Objects.requireNonNull(value);
+    requestTimeoutUpdatedNotification_ = value;
+    bitField0_ |= 0x00200000;
+  }
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   */
+  @java.lang.SuppressWarnings("ReferenceEquality")
+  private void mergeRequestTimeoutUpdatedNotification(code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification value) {
+    java.util.Objects.requireNonNull(value);
+    if (requestTimeoutUpdatedNotification_ != null &&
+        requestTimeoutUpdatedNotification_ != code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification.getDefaultInstance()) {
+      requestTimeoutUpdatedNotification_ =
+        code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification.newBuilder(requestTimeoutUpdatedNotification_).mergeFrom(value).buildPartial();
+    } else {
+      requestTimeoutUpdatedNotification_ = value;
+    }
+    bitField0_ |= 0x00200000;
+  }
+  /**
+   * <pre>
+   * request timeout updated notification
+   * </pre>
+   *
+   * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+   */
+  private void clearRequestTimeoutUpdatedNotification() {
+    requestTimeoutUpdatedNotification_ = null;
+    bitField0_ = (bitField0_ & ~0x00200000);
+  }
+
   public static final int STRPARAM_FIELD_NUMBER = 12;
   private java.lang.String strParam_;
   /**
@@ -1848,6 +1920,7 @@ public  final class WebsocketMessage extends
      * ResetTimeout: reset inactivity timeout of a pending request (client
      * activity); the server replies with ResetTimeoutResponse only on failure
      * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+     * RequestTimeoutUpdated: notification that the authoritative expiry changed
      * </pre>
      *
      * <code>string Cmd = 1;</code>
@@ -1880,6 +1953,7 @@ public  final class WebsocketMessage extends
      * ResetTimeout: reset inactivity timeout of a pending request (client
      * activity); the server replies with ResetTimeoutResponse only on failure
      * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+     * RequestTimeoutUpdated: notification that the authoritative expiry changed
      * </pre>
      *
      * <code>string Cmd = 1;</code>
@@ -1913,6 +1987,7 @@ public  final class WebsocketMessage extends
      * ResetTimeout: reset inactivity timeout of a pending request (client
      * activity); the server replies with ResetTimeoutResponse only on failure
      * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+     * RequestTimeoutUpdated: notification that the authoritative expiry changed
      * </pre>
      *
      * <code>string Cmd = 1;</code>
@@ -1948,6 +2023,7 @@ public  final class WebsocketMessage extends
      * ResetTimeout: reset inactivity timeout of a pending request (client
      * activity); the server replies with ResetTimeoutResponse only on failure
      * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+     * RequestTimeoutUpdated: notification that the authoritative expiry changed
      * </pre>
      *
      * <code>string Cmd = 1;</code>
@@ -1981,6 +2057,7 @@ public  final class WebsocketMessage extends
      * ResetTimeout: reset inactivity timeout of a pending request (client
      * activity); the server replies with ResetTimeoutResponse only on failure
      * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+     * RequestTimeoutUpdated: notification that the authoritative expiry changed
      * </pre>
      *
      * <code>string Cmd = 1;</code>
@@ -3487,6 +3564,77 @@ public  final class WebsocketMessage extends
 
     /**
      * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    @java.lang.Override
+    public boolean hasRequestTimeoutUpdatedNotification() {
+      return instance.hasRequestTimeoutUpdatedNotification();
+    }
+    /**
+     * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    @java.lang.Override
+    public code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification getRequestTimeoutUpdatedNotification() {
+      return instance.getRequestTimeoutUpdatedNotification();
+    }
+    /**
+     * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    public Builder setRequestTimeoutUpdatedNotification(code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification value) {
+      copyOnWrite();
+      instance.setRequestTimeoutUpdatedNotification(value);
+      return this;
+      }
+    /**
+     * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    public Builder setRequestTimeoutUpdatedNotification(
+        code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification.Builder builderForValue) {
+      copyOnWrite();
+      instance.setRequestTimeoutUpdatedNotification(builderForValue.build());
+      return this;
+    }
+    /**
+     * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    public Builder mergeRequestTimeoutUpdatedNotification(code.agentassistant.flutter.flutterclient.proto.RequestTimeoutUpdatedNotification value) {
+      copyOnWrite();
+      instance.mergeRequestTimeoutUpdatedNotification(value);
+      return this;
+    }
+    /**
+     * <pre>
+     * request timeout updated notification
+     * </pre>
+     *
+     * <code>.agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;</code>
+     */
+    public Builder clearRequestTimeoutUpdatedNotification() {  copyOnWrite();
+      instance.clearRequestTimeoutUpdatedNotification();
+      return this;
+    }
+
+    /**
+     * <pre>
      * str param
      * </pre>
      *
@@ -3664,14 +3812,15 @@ public  final class WebsocketMessage extends
             "forwardDeliveryErrorNotification_",
             "resetTimeoutRequest_",
             "resetTimeoutResponse_",
+            "requestTimeoutUpdatedNotification_",
           };
           java.lang.String info =
-              "\u0000\u0018\u0000\u0001\u0001\u001e\u0018\u0000\u0000\u0000\u0001\u0208\u0002\u1009" +
+              "\u0000\u0019\u0000\u0001\u0001\u001f\u0019\u0000\u0000\u0000\u0001\u0208\u0002\u1009" +
               "\u0000\u0003\u1009\u0001\u0004\u1009\u0002\u0005\u1009\u0003\f\u0208\r\u1009\u0004" +
               "\u000e\u1009\u0005\u000f\u1009\u0006\u0010\u1009\u0007\u0011\u1009\b\u0012\u0208" +
               "\u0013\u1009\t\u0014\u1009\n\u0015\u1009\u000b\u0016\u1009\f\u0017\u1009\r\u0018" +
               "\u1009\u000e\u0019\u1009\u000f\u001a\u1009\u0010\u001b\u1009\u0011\u001c\u1009\u0012" +
-              "\u001d\u1009\u0013\u001e\u1009\u0014";
+              "\u001d\u1009\u0013\u001e\u1009\u0014\u001f\u1009\u0015";
           return newMessageInfo(DEFAULT_INSTANCE, info, objects);
       }
       case GET_DEFAULT_INSTANCE: {

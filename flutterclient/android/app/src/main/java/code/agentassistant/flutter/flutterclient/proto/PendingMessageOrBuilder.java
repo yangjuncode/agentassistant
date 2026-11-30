@@ -87,4 +87,14 @@ public interface PendingMessageOrBuilder extends
    * @return The timeout.
    */
   int getTimeout();
+
+  /**
+   * <pre>
+   * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+   * </pre>
+   *
+   * <code>int64 expires_at = 6;</code>
+   * @return The expiresAt.
+   */
+  long getExpiresAt();
 }

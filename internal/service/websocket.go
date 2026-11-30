@@ -227,17 +227,17 @@ func (h *WebSocketHandler) handleIncomingMessages(conn *websocket.Conn, client *
 	}
 }
 
-// handleResetTimeout restarts the inactivity timeout of a pending request
-// because the user is actively working on it.
+// handleResetTimeout 处理普通用户活动或刷新按钮触发的手动续期。
 //
-// The success path is intentionally silent: an active user generates one reset
-// per throttle tick, and replying to each one would double the downstream
-// traffic for no benefit. Only failures are reported, so a client can tell that
-// its request is gone (expired/cancelled/replied, or owned by another token).
+// 成功时不会发送 ResetTimeoutResponse（避免每个 keystroke 多一次响应），但
+// 若权威截止时间前进，广播器会向同 token 客户端发送 RequestTimeoutUpdated。
+// 只有失败时才直接响应，让调用方知道请求已过期、取消或不属于它。
 func (h *WebSocketHandler) handleResetTimeout(client *WebClient, message *agentassistproto.WebsocketMessage) {
 	var requestID string
+	extensionSeconds := 0
 	if message.ResetTimeoutRequest != nil {
 		requestID = message.ResetTimeoutRequest.RequestId
+		extensionSeconds = int(message.ResetTimeoutRequest.ExtendBySeconds)
 	}
 	// Legacy field kept as a fallback for clients that only send StrParam.
 	if requestID == "" {
@@ -250,7 +250,13 @@ func (h *WebSocketHandler) handleResetTimeout(client *WebClient, message *agenta
 		return
 	}
 
-	if h.broadcaster.ResetRequestTimeout(requestID, client.GetToken()) {
+	var ok bool
+	if extensionSeconds > 0 {
+		ok = h.broadcaster.ExtendRequestTimeout(requestID, client.GetToken(), extensionSeconds)
+	} else {
+		ok = h.broadcaster.ResetRequestTimeout(requestID, client.GetToken())
+	}
+	if ok {
 		return
 	}
 

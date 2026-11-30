@@ -23,6 +23,7 @@ class WebSocketCommands {
   static const String forwardDeliveryError = 'ForwardDeliveryError';
   static const String resetTimeout = 'ResetTimeout';
   static const String resetTimeoutResponse = 'ResetTimeoutResponse';
+  static const String requestTimeoutUpdated = 'RequestTimeoutUpdated';
 }
 
 /// Content type constants for McpResultContent

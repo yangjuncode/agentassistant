@@ -37,9 +37,11 @@ type WebsocketRequest struct {
 	// ResetTimeoutChan is signaled when client activity occurs, asking the
 	// waiting RPC to restart its inactivity timeout.
 	ResetTimeoutChan chan struct{}
-	UserToken        string // Token of the user who should receive this message
-	CreatedAt        time.Time
-	SessionID        string // MCP initiator session id (empty for legacy clients)
+	// TimeoutState 是该请求的共享权威计时状态，等待 RPC 与 pending 列表都从这里读取。
+	TimeoutState *RequestTimeoutState
+	UserToken    string // Token of the user who should receive this message
+	CreatedAt    time.Time
+	SessionID    string // MCP initiator session id (empty for legacy clients)
 }
 
 // WebResponse represents a response from web users
@@ -288,12 +290,13 @@ func (b *Broadcaster) UnregisterClient(client *WebClient) {
 // channel) reports success=false even though the request does exist. That
 // window is harmless: it only loses one timer restart, and the next user
 // keystroke restarts it again.
-func (b *Broadcaster) BroadcastToToken(message *agentassistproto.WebsocketMessage, userToken string, responseChan chan *WebResponse) chan struct{} {
+func (b *Broadcaster) BroadcastToToken(message *agentassistproto.WebsocketMessage, userToken string, responseChan chan *WebResponse, timeoutState *RequestTimeoutState) chan struct{} {
 	resetChan := make(chan struct{}, resetTimeoutChanBuffer)
 	request := &WebsocketRequest{
 		Message:          message,
 		ResponseChan:     responseChan,
 		ResetTimeoutChan: resetChan,
+		TimeoutState:     timeoutState,
 		UserToken:        userToken,
 		CreatedAt:        time.Now(),
 		SessionID:        sessionIDFromMessage(message),
@@ -302,17 +305,21 @@ func (b *Broadcaster) BroadcastToToken(message *agentassistproto.WebsocketMessag
 	return resetChan
 }
 
-// ResetRequestTimeout asks the pending request identified by requestID to
-// restart its inactivity timeout. userToken is the token of the client asking
-// for the reset: it must match the request owner, otherwise any client of the
-// same server could keep someone else's request alive by guessing/watching its
-// id. An empty userToken (legacy/unauthenticated clients) is accepted only for
-// requests that were themselves created without a token.
-//
-// Returns true when the request exists, is still pending, and the caller is
-// allowed to reset it. A full channel also returns true: it means a reset is
-// already queued, which has the same effect as this one.
+// ResetRequestTimeout 处理普通用户活动：按请求原始 timeout 重新计算无活动
+// 窗口。userToken 必须匹配请求所有者，避免其他用户通过猜测 request id 保活。
 func (b *Broadcaster) ResetRequestTimeout(requestID, userToken string) bool {
+	return b.updateRequestTimeout(requestID, userToken, 0)
+}
+
+// ExtendRequestTimeout 处理刷新按钮：把倒计时重置为当前时间加 extensionSeconds。
+// 截止时间只前进不后退，并始终受绝对生存期上限约束。
+func (b *Broadcaster) ExtendRequestTimeout(requestID, userToken string, extensionSeconds int) bool {
+	return b.updateRequestTimeout(requestID, userToken, extensionSeconds)
+}
+
+// updateRequestTimeout 更新共享权威截止时间，唤醒等待中的 RPC，并向同一 token
+// 的所有客户端广播新的 expires_at。普通活动与手动续期的唯一区别是目标时长。
+func (b *Broadcaster) updateRequestTimeout(requestID, userToken string, extensionSeconds int) bool {
 	b.mu.RLock()
 	req, exists := b.pendingRequests[requestID]
 	b.mu.RUnlock()
@@ -326,13 +333,71 @@ func (b *Broadcaster) ResetRequestTimeout(requestID, userToken string) bool {
 		return false
 	}
 
-	select {
-	case req.ResetTimeoutChan <- struct{}{}:
-		return true
-	default:
-		// Buffer is full: a reset is already pending, which is equivalent.
+	changed := false
+	if req.TimeoutState != nil {
+		now := time.Now()
+		if extensionSeconds > 0 {
+			extension := time.Duration(extensionSeconds) * requestTimeoutUnit
+			changed = req.TimeoutState.ExtendManual(now, extension)
+		} else {
+			changed = req.TimeoutState.ResetActivity(now)
+		}
+	}
+
+	// 即使本次目标时间没有超过当前截止时间，也说明请求仍有效，调用方无需
+	// 收到失败响应；只有截止时间真的前进时才需要唤醒等待 goroutine 和广播。
+	if !changed {
 		return true
 	}
+
+	select {
+	case req.ResetTimeoutChan <- struct{}{}:
+	default:
+		// 通道中已有未消费的唤醒信号。状态已经在发送前完成更新，等待方消费
+		// 该信号时会读到最新截止时间，因此丢信号不会丢续期。
+	}
+
+	b.broadcastRequestTimeoutUpdated(req, extensionSeconds)
+	return true
+}
+
+// broadcastRequestTimeoutUpdated 向请求所属 token 的客户端广播权威截止时间。
+// 空 token 请求本来就会广播给所有客户端，因此续期通知也沿用同样语义。
+func (b *Broadcaster) broadcastRequestTimeoutUpdated(req *WebsocketRequest, extensionSeconds int) {
+	if req == nil || req.TimeoutState == nil {
+		return
+	}
+
+	messageType := "AskQuestion"
+	requestID := ""
+	if req.Message.AskQuestionRequest != nil {
+		requestID = req.Message.AskQuestionRequest.ID
+	} else if req.Message.WorkReportRequest != nil {
+		messageType = "WorkReport"
+		requestID = req.Message.WorkReportRequest.ID
+	}
+	if requestID == "" {
+		return
+	}
+
+	notification := &agentassistproto.WebsocketMessage{
+		Cmd: "RequestTimeoutUpdated",
+		RequestTimeoutUpdatedNotification: &agentassistproto.RequestTimeoutUpdatedNotification{
+			RequestId:            requestID,
+			MessageType:          messageType,
+			ExpiresAt:            req.TimeoutState.ExpiresAtUnixMilli(),
+			AbsoluteExpiresAt:    req.TimeoutState.AbsoluteExpiresAtUnixMilli(),
+			InactivityTimeout:    int32(req.TimeoutState.InactivitySeconds()),
+			LastExtensionSeconds: int32(extensionSeconds),
+			ManualExtension:      extensionSeconds > 0,
+		},
+	}
+
+	if req.UserToken == "" {
+		b.BroadcastToAllExcept(notification, "")
+		return
+	}
+	b.BroadcastToTokenExcept(notification, req.UserToken, "")
 }
 
 // sessionIDFromMessage extracts the MCP initiator session id from a message
@@ -738,6 +803,9 @@ func (b *Broadcaster) GetPendingMessages(userToken string) []*agentassistproto.P
 		pendingMessage := &agentassistproto.PendingMessage{
 			CreatedAt: 0,   // We don't have timestamp info in current structure
 			Timeout:   600, // Default timeout
+		}
+		if request.TimeoutState != nil {
+			pendingMessage.ExpiresAt = request.TimeoutState.ExpiresAtUnixMilli()
 		}
 
 		if request.Message.AskQuestionRequest != nil {

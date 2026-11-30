@@ -1,6 +1,12 @@
-import type { WebsocketMessage, AskQuestionRequest, WorkReportRequest, AskQuestionResponse, WorkReportResponse } from '../proto/agentassist_pb';
+import type {
+  WebsocketMessage,
+  AskQuestionRequest,
+  WorkReportRequest,
+  AskQuestionResponse,
+  WorkReportResponse,
+} from '../proto/agentassist_pb';
 import { WebsocketMessageSchema } from '../proto/agentassist_pb';
-import { create,fromBinary, toBinary } from '@bufbuild/protobuf';
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { WebSocketCommands } from '../types/websocket';
 import { APP_CONFIG } from '../config/app';
 
@@ -77,7 +83,6 @@ export class WebSocketService {
               return;
             }
 
-
             const message = fromBinary(WebsocketMessageSchema, data);
             if (this.config.onMessage) {
               this.config.onMessage(message);
@@ -111,7 +116,6 @@ export class WebSocketService {
           }
           reject(new Error(`WebSocket error: ${JSON.stringify(error)}`));
         };
-
       } catch (error) {
         this.isConnecting = false;
         reject(error instanceof Error ? error : new Error(JSON.stringify(error)));
@@ -135,7 +139,7 @@ export class WebSocketService {
 
     setTimeout(() => {
       if (!this.isManuallyDisconnected) {
-        this.connect().catch(error => {
+        this.connect().catch((error) => {
           console.error('Reconnect failed:', error);
         });
       }
@@ -149,7 +153,7 @@ export class WebSocketService {
     }
 
     try {
-      const data = toBinary(WebsocketMessageSchema,message);
+      const data = toBinary(WebsocketMessageSchema, message);
       this.ws.send(data);
     } catch (error) {
       console.error('Error sending WebSocket message:', error);
@@ -160,7 +164,7 @@ export class WebSocketService {
     const message = create(WebsocketMessageSchema, {
       Cmd: WebSocketCommands.USER_LOGIN,
       StrParam: this.config.token,
-      Nickname: this.config.nickname || ''
+      Nickname: this.config.nickname || '',
     });
     this.sendMessage(message);
   }
@@ -175,7 +179,7 @@ export class WebSocketService {
     const message = create(WebsocketMessageSchema, {
       Cmd: WebSocketCommands.ASK_QUESTION_REPLY,
       AskQuestionRequest: originalRequest,
-      AskQuestionResponse: response
+      AskQuestionResponse: response,
     });
     this.sendMessage(message);
   }
@@ -184,7 +188,7 @@ export class WebSocketService {
     const message = create(WebsocketMessageSchema, {
       Cmd: WebSocketCommands.WORK_REPORT_REPLY,
       WorkReportRequest: originalRequest,
-      WorkReportResponse: response
+      WorkReportResponse: response,
     });
     this.sendMessage(message);
   }
@@ -197,10 +201,13 @@ export class WebSocketService {
    * mid-typing. Successful resets are silent; a ResetTimeoutResponse only
    * arrives when the request is no longer pending.
    */
-  sendResetTimeout(requestId: string): void {
+  sendResetTimeout(requestId: string, extendBySeconds?: number): void {
     const message = create(WebsocketMessageSchema, {
       Cmd: WebSocketCommands.RESET_TIMEOUT,
-      ResetTimeoutRequest: { RequestId: requestId }
+      ResetTimeoutRequest: {
+        RequestId: requestId,
+        extendBySeconds: extendBySeconds && extendBySeconds > 0 ? extendBySeconds : 0,
+      },
     });
     this.sendMessage(message);
   }
@@ -209,8 +216,8 @@ export class WebSocketService {
     const message = create(WebsocketMessageSchema, {
       Cmd: WebSocketCommands.GET_ONLINE_USERS,
       GetOnlineUsersRequest: {
-        userToken: this.config.token
-      }
+        userToken: this.config.token,
+      },
     });
     this.sendMessage(message);
   }
@@ -220,8 +227,8 @@ export class WebSocketService {
       Cmd: WebSocketCommands.SEND_CHAT_MESSAGE,
       SendChatMessageRequest: {
         receiverClientId: receiverClientId,
-        content: content
-      }
+        content: content,
+      },
     });
     this.sendMessage(message);
   }

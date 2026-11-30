@@ -687,4 +687,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openAppSettingsDesc => '手动开启自启动/后台运行权限（部分机型需要）';
+
+  @override
+  String get timeoutExtensionSecondsTitle => '每次延长时间';
+
+  @override
+  String timeoutExtensionSecondsDesc(String duration) {
+    return '点击刷新按钮后，倒计时重置为 $duration';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String autoCancelIn(String time) {
+    return '$time 后自动取消';
+  }
+
+  @override
+  String get extendTimeout => '延长等待';
+
+  @override
+  String extendTimeoutTooltip(String duration) {
+    return '保持活动：倒计时重置为 $duration';
+  }
 }

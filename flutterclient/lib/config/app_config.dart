@@ -43,6 +43,8 @@ class AppConfig {
   static const String suffixTextStorageKey = 'suffix_text';
   static const String suffixTextEnabledStorageKey = 'suffix_text_enabled';
   static const String focusModeStorageKey = 'focus_mode';
+  static const String timeoutExtensionSecondsStorageKey =
+      'timeout_extension_seconds';
 
   // Default values
   static const String appName = 'Agent Assistant';
@@ -50,6 +52,9 @@ class AppConfig {
   static const String buildTime =
       String.fromEnvironment('BUILD_TIME', defaultValue: 'unknown');
   static const int defaultChatAutoSendInterval = 5;
+  static const int defaultTimeoutExtensionSeconds = 180;
+  static const int minTimeoutExtensionSeconds = 30;
+  static const int maxTimeoutExtensionSeconds = 1800;
 
   // Build WebSocket URL
   static String buildWebSocketUrl({

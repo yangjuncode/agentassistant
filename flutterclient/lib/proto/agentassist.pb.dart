@@ -843,6 +843,7 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
     McpAskQuestionRequest? request,
     $fixnum.Int64? timestamp,
     $core.String? sessionId,
+    $fixnum.Int64? expiresAt,
   }) {
     final result = AskQuestionRequest._();
     if (iD != null) result.iD = iD;
@@ -850,6 +851,7 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
     if (request != null) result.request = request;
     if (timestamp != null) result.timestamp = timestamp;
     if (sessionId != null) result.sessionId = sessionId;
+    if (expiresAt != null) result.expiresAt = expiresAt;
     return result;
   }
 
@@ -873,6 +875,7 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
         protoName: 'Request', subBuilder: McpAskQuestionRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..aOS(5, _omitFieldNames ? '' : 'SessionId', protoName: 'SessionId')
+    ..aInt64(6, _omitFieldNames ? '' : 'ExpiresAt', protoName: 'ExpiresAt')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -948,6 +951,16 @@ class AskQuestionRequest extends $pb.GeneratedMessage {
   $core.bool hasSessionId() => $_has(4);
   @$pb.TagNumber(5)
   void clearSessionId() => $_clearField(5);
+
+  /// 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get expiresAt => $_getI64(5);
+  @$pb.TagNumber(6)
+  set expiresAt($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasExpiresAt() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearExpiresAt() => $_clearField(6);
 }
 
 class AskQuestionResponse extends $pb.GeneratedMessage {
@@ -1127,7 +1140,7 @@ class McpWorkReportRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearSummary() => $_clearField(2);
 
-  /// inactivity timeout in seconds, default is 600s. The timer restarts
+  /// inactivity timeout in seconds, default is 300s. The timer restarts
   /// whenever the user is active on this request (see ResetTimeoutRequest).
   @$pb.TagNumber(3)
   $core.int get timeout => $_getIZ(2);
@@ -1178,6 +1191,7 @@ class WorkReportRequest extends $pb.GeneratedMessage {
     McpWorkReportRequest? request,
     $fixnum.Int64? timestamp,
     $core.String? sessionId,
+    $fixnum.Int64? expiresAt,
   }) {
     final result = WorkReportRequest._();
     if (iD != null) result.iD = iD;
@@ -1185,6 +1199,7 @@ class WorkReportRequest extends $pb.GeneratedMessage {
     if (request != null) result.request = request;
     if (timestamp != null) result.timestamp = timestamp;
     if (sessionId != null) result.sessionId = sessionId;
+    if (expiresAt != null) result.expiresAt = expiresAt;
     return result;
   }
 
@@ -1208,6 +1223,7 @@ class WorkReportRequest extends $pb.GeneratedMessage {
         protoName: 'Request', subBuilder: McpWorkReportRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'Timestamp', protoName: 'Timestamp')
     ..aOS(5, _omitFieldNames ? '' : 'SessionId', protoName: 'SessionId')
+    ..aInt64(6, _omitFieldNames ? '' : 'ExpiresAt', protoName: 'ExpiresAt')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1283,6 +1299,16 @@ class WorkReportRequest extends $pb.GeneratedMessage {
   $core.bool hasSessionId() => $_has(4);
   @$pb.TagNumber(5)
   void clearSessionId() => $_clearField(5);
+
+  /// 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get expiresAt => $_getI64(5);
+  @$pb.TagNumber(6)
+  set expiresAt($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasExpiresAt() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearExpiresAt() => $_clearField(6);
 }
 
 class WorkReportResponse extends $pb.GeneratedMessage {
@@ -1831,6 +1857,7 @@ class PendingMessage extends $pb.GeneratedMessage {
     WorkReportRequest? workReportRequest,
     $fixnum.Int64? createdAt,
     $core.int? timeout,
+    $fixnum.Int64? expiresAt,
   }) {
     final result = PendingMessage._();
     if (messageType != null) result.messageType = messageType;
@@ -1839,6 +1866,7 @@ class PendingMessage extends $pb.GeneratedMessage {
     if (workReportRequest != null) result.workReportRequest = workReportRequest;
     if (createdAt != null) result.createdAt = createdAt;
     if (timeout != null) result.timeout = timeout;
+    if (expiresAt != null) result.expiresAt = expiresAt;
     return result;
   }
 
@@ -1863,6 +1891,7 @@ class PendingMessage extends $pb.GeneratedMessage {
         subBuilder: WorkReportRequest.$_createMessage)
     ..aInt64(4, _omitFieldNames ? '' : 'createdAt')
     ..aI(5, _omitFieldNames ? '' : 'timeout')
+    ..aInt64(6, _omitFieldNames ? '' : 'expiresAt')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1940,6 +1969,16 @@ class PendingMessage extends $pb.GeneratedMessage {
   $core.bool hasTimeout() => $_has(4);
   @$pb.TagNumber(5)
   void clearTimeout() => $_clearField(5);
+
+  /// 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get expiresAt => $_getI64(5);
+  @$pb.TagNumber(6)
+  set expiresAt($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasExpiresAt() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearExpiresAt() => $_clearField(6);
 }
 
 /// GetPendingMessagesResponse represents the response containing all pending
@@ -2271,9 +2310,8 @@ class McpHeartbeatResponse extends $pb.GeneratedMessage {
   void clearSuccess() => $_clearField(1);
 }
 
-/// ResetTimeoutRequest represents a request from a client to reset the
-/// inactivity timeout of a pending request because the user is actively
-/// typing/editing, so the server should not expire the request while they work.
+/// ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+/// or an explicit manual extension requested through the countdown refresh button.
 ///
 /// Semantics: the inactivity timer is restarted with the FULL timeout of the
 /// request (not the remaining one), i.e. the pending request gets another
@@ -2283,9 +2321,11 @@ class McpHeartbeatResponse extends $pb.GeneratedMessage {
 class ResetTimeoutRequest extends $pb.GeneratedMessage {
   factory ResetTimeoutRequest({
     $core.String? requestId,
+    $core.int? extendBySeconds,
   }) {
     final result = ResetTimeoutRequest._();
     if (requestId != null) result.requestId = requestId;
+    if (extendBySeconds != null) result.extendBySeconds = extendBySeconds;
     return result;
   }
 
@@ -2304,6 +2344,7 @@ class ResetTimeoutRequest extends $pb.GeneratedMessage {
           const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
       createEmptyInstance: ResetTimeoutRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'RequestId', protoName: 'RequestId')
+    ..aI(2, _omitFieldNames ? '' : 'extendBySeconds')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2338,6 +2379,18 @@ class ResetTimeoutRequest extends $pb.GeneratedMessage {
   $core.bool hasRequestId() => $_has(0);
   @$pb.TagNumber(1)
   void clearRequestId() => $_clearField(1);
+
+  /// 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+  /// 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+  /// 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+  @$pb.TagNumber(2)
+  $core.int get extendBySeconds => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set extendBySeconds($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasExtendBySeconds() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearExtendBySeconds() => $_clearField(2);
 }
 
 /// ResetTimeoutResponse reports a failed reset attempt. The server only sends
@@ -2415,6 +2468,154 @@ class ResetTimeoutResponse extends $pb.GeneratedMessage {
   $core.bool hasSuccess() => $_has(1);
   @$pb.TagNumber(2)
   void clearSuccess() => $_clearField(2);
+}
+
+/// RequestTimeoutUpdatedNotification 表示某个待处理请求的权威自动取消时间
+/// 已发生变化。服务器会向同一 token 的所有客户端广播该通知，让倒计时在多端
+/// 保持一致。
+class RequestTimeoutUpdatedNotification extends $pb.GeneratedMessage {
+  factory RequestTimeoutUpdatedNotification({
+    $core.String? requestId,
+    $core.String? messageType,
+    $fixnum.Int64? expiresAt,
+    $fixnum.Int64? absoluteExpiresAt,
+    $core.int? inactivityTimeout,
+    $core.int? lastExtensionSeconds,
+    $core.bool? manualExtension,
+  }) {
+    final result = RequestTimeoutUpdatedNotification._();
+    if (requestId != null) result.requestId = requestId;
+    if (messageType != null) result.messageType = messageType;
+    if (expiresAt != null) result.expiresAt = expiresAt;
+    if (absoluteExpiresAt != null) result.absoluteExpiresAt = absoluteExpiresAt;
+    if (inactivityTimeout != null) result.inactivityTimeout = inactivityTimeout;
+    if (lastExtensionSeconds != null)
+      result.lastExtensionSeconds = lastExtensionSeconds;
+    if (manualExtension != null) result.manualExtension = manualExtension;
+    return result;
+  }
+
+  RequestTimeoutUpdatedNotification._();
+
+  factory RequestTimeoutUpdatedNotification.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestTimeoutUpdatedNotification()..mergeFromBuffer(data, registry);
+  factory RequestTimeoutUpdatedNotification.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestTimeoutUpdatedNotification()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RequestTimeoutUpdatedNotification',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'agentassistproto'),
+      createEmptyInstance: RequestTimeoutUpdatedNotification.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'requestId')
+    ..aOS(2, _omitFieldNames ? '' : 'messageType')
+    ..aInt64(3, _omitFieldNames ? '' : 'expiresAt')
+    ..aInt64(4, _omitFieldNames ? '' : 'absoluteExpiresAt')
+    ..aI(5, _omitFieldNames ? '' : 'inactivityTimeout')
+    ..aI(6, _omitFieldNames ? '' : 'lastExtensionSeconds')
+    ..aOB(7, _omitFieldNames ? '' : 'manualExtension')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestTimeoutUpdatedNotification clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestTimeoutUpdatedNotification copyWith(
+          void Function(RequestTimeoutUpdatedNotification) updates) =>
+      super.copyWith((message) =>
+              updates(message as RequestTimeoutUpdatedNotification))
+          as RequestTimeoutUpdatedNotification;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestTimeoutUpdatedNotification() / RequestTimeoutUpdatedNotification.new instead')
+  static RequestTimeoutUpdatedNotification create() =>
+      RequestTimeoutUpdatedNotification._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      RequestTimeoutUpdatedNotification._();
+  @$core.override
+  RequestTimeoutUpdatedNotification createEmptyInstance() =>
+      RequestTimeoutUpdatedNotification._();
+  @$core.pragma('dart2js:noInline')
+  static RequestTimeoutUpdatedNotification getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<RequestTimeoutUpdatedNotification>(
+          RequestTimeoutUpdatedNotification.$_createMessage);
+  static RequestTimeoutUpdatedNotification? _defaultInstance;
+
+  /// 请求 id
+  @$pb.TagNumber(1)
+  $core.String get requestId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set requestId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequestId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequestId() => $_clearField(1);
+
+  /// 消息类型："AskQuestion" 或 "WorkReport"
+  @$pb.TagNumber(2)
+  $core.String get messageType => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set messageType($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMessageType() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMessageType() => $_clearField(2);
+
+  /// 当前权威自动取消时间（UTC 毫秒时间戳）
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get expiresAt => $_getI64(2);
+  @$pb.TagNumber(3)
+  set expiresAt($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasExpiresAt() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearExpiresAt() => $_clearField(3);
+
+  /// 绝对生存期截止时间（UTC 毫秒时间戳），续期不能超过该时间
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get absoluteExpiresAt => $_getI64(3);
+  @$pb.TagNumber(4)
+  set absoluteExpiresAt($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAbsoluteExpiresAt() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAbsoluteExpiresAt() => $_clearField(4);
+
+  /// 请求原始无活动 timeout（秒）
+  @$pb.TagNumber(5)
+  $core.int get inactivityTimeout => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set inactivityTimeout($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasInactivityTimeout() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearInactivityTimeout() => $_clearField(5);
+
+  /// 本次手动续期秒数；普通活动重置为 0
+  @$pb.TagNumber(6)
+  $core.int get lastExtensionSeconds => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set lastExtensionSeconds($core.int value) => $_setSignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasLastExtensionSeconds() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearLastExtensionSeconds() => $_clearField(6);
+
+  /// 是否由刷新按钮触发的手动续期
+  @$pb.TagNumber(7)
+  $core.bool get manualExtension => $_getBF(6);
+  @$pb.TagNumber(7)
+  set manualExtension($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasManualExtension() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearManualExtension() => $_clearField(7);
 }
 
 /// RequestStatusRequest asks the server whether a request is still pending.
@@ -3831,6 +4032,7 @@ class WebsocketMessage extends $pb.GeneratedMessage {
     ForwardDeliveryErrorNotification? forwardDeliveryErrorNotification,
     ResetTimeoutRequest? resetTimeoutRequest,
     ResetTimeoutResponse? resetTimeoutResponse,
+    RequestTimeoutUpdatedNotification? requestTimeoutUpdatedNotification,
   }) {
     final result = WebsocketMessage._();
     if (cmd != null) result.cmd = cmd;
@@ -3878,6 +4080,9 @@ class WebsocketMessage extends $pb.GeneratedMessage {
       result.resetTimeoutRequest = resetTimeoutRequest;
     if (resetTimeoutResponse != null)
       result.resetTimeoutResponse = resetTimeoutResponse;
+    if (requestTimeoutUpdatedNotification != null)
+      result.requestTimeoutUpdatedNotification =
+          requestTimeoutUpdatedNotification;
     return result;
   }
 
@@ -3976,6 +4181,10 @@ class WebsocketMessage extends $pb.GeneratedMessage {
         30, _omitFieldNames ? '' : 'ResetTimeoutResponse',
         protoName: 'ResetTimeoutResponse',
         subBuilder: ResetTimeoutResponse.$_createMessage)
+    ..aOM<RequestTimeoutUpdatedNotification>(
+        31, _omitFieldNames ? '' : 'RequestTimeoutUpdatedNotification',
+        protoName: 'RequestTimeoutUpdatedNotification',
+        subBuilder: RequestTimeoutUpdatedNotification.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4021,6 +4230,7 @@ class WebsocketMessage extends $pb.GeneratedMessage {
   /// ResetTimeout: reset inactivity timeout of a pending request (client
   ///   activity); the server replies with ResetTimeoutResponse only on failure
   /// ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+  /// RequestTimeoutUpdated: notification that the authoritative expiry changed
   @$pb.TagNumber(1)
   $core.String get cmd => $_getSZ(0);
   @$pb.TagNumber(1)
@@ -4326,6 +4536,22 @@ class WebsocketMessage extends $pb.GeneratedMessage {
   void clearResetTimeoutResponse() => $_clearField(30);
   @$pb.TagNumber(30)
   ResetTimeoutResponse ensureResetTimeoutResponse() => $_ensure(23);
+
+  /// request timeout updated notification
+  @$pb.TagNumber(31)
+  RequestTimeoutUpdatedNotification get requestTimeoutUpdatedNotification =>
+      $_getN(24);
+  @$pb.TagNumber(31)
+  set requestTimeoutUpdatedNotification(
+          RequestTimeoutUpdatedNotification value) =>
+      $_setField(31, value);
+  @$pb.TagNumber(31)
+  $core.bool hasRequestTimeoutUpdatedNotification() => $_has(24);
+  @$pb.TagNumber(31)
+  void clearRequestTimeoutUpdatedNotification() => $_clearField(31);
+  @$pb.TagNumber(31)
+  RequestTimeoutUpdatedNotification ensureRequestTimeoutUpdatedNotification() =>
+      $_ensure(24);
 }
 
 class SrvAgentAssistApi {

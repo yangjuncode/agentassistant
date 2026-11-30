@@ -183,7 +183,13 @@ Ask a question to the user through the connected client.
   restarts this window whenever the user is active on the request (typing,
   clicking options), so a user who is answering is never cut off mid-reply.
   Without any activity the request expires after `timeout` seconds; an absolute
-  lifetime cap (2h) prevents a request from being kept alive forever.
+  lifetime cap (2h) prevents a request from being kept alive forever. The server
+  broadcasts the authoritative expiry (`expires_at`) to clients, which display a
+  countdown. Clicking the refresh button sends a manual `ResetTimeout` with a
+  configurable extension (default 180 seconds) and resets the countdown to
+  now + that extension, even if the MCP caller supplied a shorter timeout. The
+  MCP process does not use the input `timeout` as a local RPC deadline, so the
+  same tool call keeps waiting while the server-extended request is pending.
 
 #### work_report
 Notify the user that a task has been completed and send a work report.
@@ -192,7 +198,7 @@ Notify the user that a task has been completed and send a work report.
 - `project_directory` (string): Current project directory
 - `summary` (string): Summary of the completed task / work report
 - `timeout` (number): Inactivity timeout in seconds (default: 300), with the
-  same reset-on-activity semantics as `ask_question`.
+  same reset-on-activity and manual-extension semantics as `ask_question`.
 
 ### RPC Services
 

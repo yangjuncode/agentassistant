@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agentassist.proto.
  */
 export const file_agentassist: GenFile = /*@__PURE__*/
-  fileDesc("ChFhZ2VudGFzc2lzdC5wcm90bxIQYWdlbnRhc3Npc3Rwcm90byIpCgtUZXh0Q29udGVudBIMCgR0eXBlGAEgASgJEgwKBHRleHQYAiABKAkiPQoMSW1hZ2VDb250ZW50EgwKBHR5cGUYASABKAkSDAoEZGF0YRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkiPQoMQXVkaW9Db250ZW50EgwKBHR5cGUYASABKAkSDAoEZGF0YRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkiTgoQRW1iZWRkZWRSZXNvdXJjZRIMCgR0eXBlGAEgASgJEgsKA3VyaRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkSDAoEZGF0YRgEIAEoDCLqAQoQTWNwUmVzdWx0Q29udGVudBIMCgR0eXBlGAEgASgFEisKBHRleHQYAiABKAsyHS5hZ2VudGFzc2lzdHByb3RvLlRleHRDb250ZW50Ei0KBWltYWdlGAMgASgLMh4uYWdlbnRhc3Npc3Rwcm90by5JbWFnZUNvbnRlbnQSLQoFYXVkaW8YBCABKAsyHi5hZ2VudGFzc2lzdHByb3RvLkF1ZGlvQ29udGVudBI9ChFlbWJlZGRlZF9yZXNvdXJjZRgFIAEoCzIiLmFnZW50YXNzaXN0cHJvdG8uRW1iZWRkZWRSZXNvdXJjZSIKCghNc2dFbXB0eSIsCgZPcHRpb24SDQoFbGFiZWwYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkieQoIUXVlc3Rpb24SEAoIcXVlc3Rpb24YASABKAkSDgoGaGVhZGVyGAIgASgJEikKB29wdGlvbnMYAyADKAsyGC5hZ2VudGFzc2lzdHByb3RvLk9wdGlvbhIQCghtdWx0aXBsZRgEIAEoCBIOCgZjdXN0b20YBSABKAgizQEKFU1jcEFza1F1ZXN0aW9uUmVxdWVzdBIYChBQcm9qZWN0RGlyZWN0b3J5GAEgASgJEhQKCFF1ZXN0aW9uGAIgASgJQgIYARIPCgdUaW1lb3V0GAMgASgFEhEKCUFnZW50TmFtZRgEIAEoCRIaChJSZWFzb25pbmdNb2RlbE5hbWUYBSABKAkSFQoNTWNwQ2xpZW50TmFtZRgGIAEoCRItCglRdWVzdGlvbnMYByADKAsyGi5hZ2VudGFzc2lzdHByb3RvLlF1ZXN0aW9uIpMBChJBc2tRdWVzdGlvblJlcXVlc3QSCgoCSUQYASABKAkSEQoJVXNlclRva2VuGAIgASgJEjgKB1JlcXVlc3QYAyABKAsyJy5hZ2VudGFzc2lzdHByb3RvLk1jcEFza1F1ZXN0aW9uUmVxdWVzdBIRCglUaW1lc3RhbXAYBCABKAMSEQoJU2Vzc2lvbklkGAUgASgJItQBChNBc2tRdWVzdGlvblJlc3BvbnNlEgoKAklEGAEgASgJEg8KB0lzRXJyb3IYAiABKAgSPQoETWV0YRgDIAMoCzIvLmFnZW50YXNzaXN0cHJvdG8uQXNrUXVlc3Rpb25SZXNwb25zZS5NZXRhRW50cnkSNAoIY29udGVudHMYBCADKAsyIi5hZ2VudGFzc2lzdHByb3RvLk1jcFJlc3VsdENvbnRlbnQaKwoJTWV0YUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEimAEKFE1jcFdvcmtSZXBvcnRSZXF1ZXN0EhgKEFByb2plY3REaXJlY3RvcnkYASABKAkSDwoHU3VtbWFyeRgCIAEoCRIPCgdUaW1lb3V0GAMgASgFEhEKCUFnZW50TmFtZRgEIAEoCRIaChJSZWFzb25pbmdNb2RlbE5hbWUYBSABKAkSFQoNTWNwQ2xpZW50TmFtZRgGIAEoCSKRAQoRV29ya1JlcG9ydFJlcXVlc3QSCgoCSUQYASABKAkSEQoJVXNlclRva2VuGAIgASgJEjcKB1JlcXVlc3QYAyABKAsyJi5hZ2VudGFzc2lzdHByb3RvLk1jcFdvcmtSZXBvcnRSZXF1ZXN0EhEKCVRpbWVzdGFtcBgEIAEoAxIRCglTZXNzaW9uSWQYBSABKAki0gEKEldvcmtSZXBvcnRSZXNwb25zZRIKCgJJRBgBIAEoCRIPCgdJc0Vycm9yGAIgASgIEjwKBE1ldGEYAyADKAsyLi5hZ2VudGFzc2lzdHByb3RvLldvcmtSZXBvcnRSZXNwb25zZS5NZXRhRW50cnkSNAoIY29udGVudHMYBCADKAsyIi5hZ2VudGFzc2lzdHByb3RvLk1jcFJlc3VsdENvbnRlbnQaKwoJTWV0YUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEicQoRTWNwQ2xpZW50SW5mb0RhdGESFwoPUHJvdG9jb2xWZXJzaW9uGAEgASgJEhgKEENhcGFiaWxpdGllc0pzb24YAiABKAkSEgoKQ2xpZW50TmFtZRgDIAEoCRIVCg1DbGllbnRWZXJzaW9uGAQgASgJIn4KFE1jcENsaWVudEluZm9SZXF1ZXN0EgoKAklEGAEgASgJEhEKCVVzZXJUb2tlbhgCIAEoCRI0CgdSZXF1ZXN0GAMgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5NY3BDbGllbnRJbmZvRGF0YRIRCglUaW1lc3RhbXAYBCABKAMiKAoVTWNwQ2xpZW50SW5mb1Jlc3BvbnNlEg8KB1N1Y2Nlc3MYASABKAgiMgobQ2hlY2tNZXNzYWdlVmFsaWRpdHlSZXF1ZXN0EhMKC3JlcXVlc3RfaWRzGAEgAygJIp8BChxDaGVja01lc3NhZ2VWYWxpZGl0eVJlc3BvbnNlEk4KCHZhbGlkaXR5GAEgAygLMjwuYWdlbnRhc3Npc3Rwcm90by5DaGVja01lc3NhZ2VWYWxpZGl0eVJlc3BvbnNlLlZhbGlkaXR5RW50cnkaLwoNVmFsaWRpdHlFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAg6AjgBIi8KGUdldFBlbmRpbmdNZXNzYWdlc1JlcXVlc3QSEgoKdXNlcl90b2tlbhgBIAEoCSLRAQoOUGVuZGluZ01lc3NhZ2USFAoMbWVzc2FnZV90eXBlGAEgASgJEkIKFGFza19xdWVzdGlvbl9yZXF1ZXN0GAIgASgLMiQuYWdlbnRhc3Npc3Rwcm90by5Bc2tRdWVzdGlvblJlcXVlc3QSQAoTd29ya19yZXBvcnRfcmVxdWVzdBgDIAEoCzIjLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlcXVlc3QSEgoKY3JlYXRlZF9hdBgEIAEoAxIPCgd0aW1lb3V0GAUgASgFIm0KGkdldFBlbmRpbmdNZXNzYWdlc1Jlc3BvbnNlEjoKEHBlbmRpbmdfbWVzc2FnZXMYASADKAsyIC5hZ2VudGFzc2lzdHByb3RvLlBlbmRpbmdNZXNzYWdlEhMKC3RvdGFsX2NvdW50GAIgASgFIm0KHFJlcXVlc3RDYW5jZWxsZWROb3RpZmljYXRpb24SEgoKcmVxdWVzdF9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkSFAoMbWVzc2FnZV90eXBlGAMgASgJEhMKC3JlYXNvbl9jb2RlGAQgASgJIk4KE01jcEhlYXJ0YmVhdFJlcXVlc3QSEQoJU2Vzc2lvbklkGAEgASgJEhEKCVVzZXJUb2tlbhgCIAEoCRIRCglUaW1lc3RhbXAYAyABKAMiJwoUTWNwSGVhcnRiZWF0UmVzcG9uc2USDwoHU3VjY2VzcxgBIAEoCCIoChNSZXNldFRpbWVvdXRSZXF1ZXN0EhEKCVJlcXVlc3RJZBgBIAEoCSI6ChRSZXNldFRpbWVvdXRSZXNwb25zZRIRCglSZXF1ZXN0SWQYASABKAkSDwoHU3VjY2VzcxgCIAEoCCIpChRSZXF1ZXN0U3RhdHVzUmVxdWVzdBIRCglSZXF1ZXN0SWQYASABKAkiOwoVUmVxdWVzdFN0YXR1c1Jlc3BvbnNlEhEKCVJlcXVlc3RJZBgBIAEoCRIPCgdQZW5kaW5nGAIgASgIIkcKCk9ubGluZVVzZXISEQoJY2xpZW50X2lkGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJEhQKDGNvbm5lY3RlZF9hdBgDIAEoAyIrChVHZXRPbmxpbmVVc2Vyc1JlcXVlc3QSEgoKdXNlcl90b2tlbhgBIAEoCSJhChZHZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlEjIKDG9ubGluZV91c2VycxgBIAMoCzIcLmFnZW50YXNzaXN0cHJvdG8uT25saW5lVXNlchITCgt0b3RhbF9jb3VudBgCIAEoBSLmAQoLQ2hhdE1lc3NhZ2USEgoKbWVzc2FnZV9pZBgBIAEoCRIYChBzZW5kZXJfY2xpZW50X2lkGAIgASgJEhcKD3NlbmRlcl9uaWNrbmFtZRgDIAEoCRIaChJyZWNlaXZlcl9jbGllbnRfaWQYBCABKAkSGQoRcmVjZWl2ZXJfbmlja25hbWUYBSABKAkSDwoHY29udGVudBgGIAEoCRIPCgdzZW50X2F0GAcgASgDEjcKDmZvcndhcmRfdGFyZ2V0GAggASgLMh8uYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkVGFyZ2V0Ip0BCg1Gb3J3YXJkVGFyZ2V0EjIKBG1vZGUYASABKA4yJC5hZ2VudGFzc2lzdHByb3RvLkZvcndhcmRUYXJnZXQuTW9kZRIRCgl3aW5kb3dfaWQYAiABKAkiRQoETW9kZRIUChBNT0RFX1VOU1BFQ0lGSUVEEAASEgoORk9DVVNFRF9XSU5ET1cQARITCg9TUEVDSUZJQ19XSU5ET1cQAiI1ChFGb3J3YXJkV2luZG93SXRlbRIRCgl3aW5kb3dfaWQYASABKAkSDQoFdGl0bGUYAiABKAkifgoWU2VuZENoYXRNZXNzYWdlUmVxdWVzdBIaChJyZWNlaXZlcl9jbGllbnRfaWQYASABKAkSDwoHY29udGVudBgCIAEoCRI3Cg5mb3J3YXJkX3RhcmdldBgDIAEoCzIfLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFRhcmdldCJOChdDaGF0TWVzc2FnZU5vdGlmaWNhdGlvbhIzCgxjaGF0X21lc3NhZ2UYASABKAsyHS5hZ2VudGFzc2lzdHByb3RvLkNoYXRNZXNzYWdlImUKGEZvcndhcmRTdGF0ZVF1ZXJ5UmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEhgKEHRhcmdldF9jbGllbnRfaWQYAiABKAkSGwoTcmVxdWVzdGVyX2NsaWVudF9pZBgDIAEoCSK1AQoZRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEhgKEHRhcmdldF9jbGllbnRfaWQYAiABKAkSGwoTcmVzcG9uZGVyX2NsaWVudF9pZBgDIAEoCRIXCg9mb3J3YXJkX2VuYWJsZWQYBCABKAgSNAoHd2luZG93cxgFIAMoCzIjLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFdpbmRvd0l0ZW0iigEKH0ZvcndhcmRTdGF0ZUNoYW5nZWROb3RpZmljYXRpb24SGAoQc291cmNlX2NsaWVudF9pZBgBIAEoCRIXCg9mb3J3YXJkX2VuYWJsZWQYAiABKAgSNAoHd2luZG93cxgDIAMoCzIjLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFdpbmRvd0l0ZW0ifwogRm9yd2FyZERlbGl2ZXJ5RXJyb3JOb3RpZmljYXRpb24SGAoQdGFyZ2V0X2NsaWVudF9pZBgBIAEoCRIWCg5wZWVyX2NsaWVudF9pZBgCIAEoCRIZChFpbnZhbGlkX3dpbmRvd19pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkiTgoRVXNlckxvZ2luUmVzcG9uc2USEQoJY2xpZW50X2lkGAEgASgJEg8KB3N1Y2Nlc3MYAiABKAgSFQoNZXJyb3JfbWVzc2FnZRgDIAEoCSJxCiBVc2VyQ29ubmVjdGlvblN0YXR1c05vdGlmaWNhdGlvbhIqCgR1c2VyGAEgASgLMhwuYWdlbnRhc3Npc3Rwcm90by5PbmxpbmVVc2VyEg4KBnN0YXR1cxgCIAEoCRIRCgl0aW1lc3RhbXAYAyABKAMilQ0KEFdlYnNvY2tldE1lc3NhZ2USCwoDQ21kGAEgASgJEkAKEkFza1F1ZXN0aW9uUmVxdWVzdBgCIAEoCzIkLmFnZW50YXNzaXN0cHJvdG8uQXNrUXVlc3Rpb25SZXF1ZXN0Ej4KEVdvcmtSZXBvcnRSZXF1ZXN0GAMgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdBJCChNBc2tRdWVzdGlvblJlc3BvbnNlGAQgASgLMiUuYWdlbnRhc3Npc3Rwcm90by5Bc2tRdWVzdGlvblJlc3BvbnNlEkAKEldvcmtSZXBvcnRSZXNwb25zZRgFIAEoCzIkLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlc3BvbnNlElIKG0NoZWNrTWVzc2FnZVZhbGlkaXR5UmVxdWVzdBgNIAEoCzItLmFnZW50YXNzaXN0cHJvdG8uQ2hlY2tNZXNzYWdlVmFsaWRpdHlSZXF1ZXN0ElQKHENoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2UYDiABKAsyLi5hZ2VudGFzc2lzdHByb3RvLkNoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2USTgoZR2V0UGVuZGluZ01lc3NhZ2VzUmVxdWVzdBgPIAEoCzIrLmFnZW50YXNzaXN0cHJvdG8uR2V0UGVuZGluZ01lc3NhZ2VzUmVxdWVzdBJQChpHZXRQZW5kaW5nTWVzc2FnZXNSZXNwb25zZRgQIAEoCzIsLmFnZW50YXNzaXN0cHJvdG8uR2V0UGVuZGluZ01lc3NhZ2VzUmVzcG9uc2USVAocUmVxdWVzdENhbmNlbGxlZE5vdGlmaWNhdGlvbhgRIAEoCzIuLmFnZW50YXNzaXN0cHJvdG8uUmVxdWVzdENhbmNlbGxlZE5vdGlmaWNhdGlvbhJGChVHZXRPbmxpbmVVc2Vyc1JlcXVlc3QYEyABKAsyJy5hZ2VudGFzc2lzdHByb3RvLkdldE9ubGluZVVzZXJzUmVxdWVzdBJIChZHZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlGBQgASgLMiguYWdlbnRhc3Npc3Rwcm90by5HZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlEkgKFlNlbmRDaGF0TWVzc2FnZVJlcXVlc3QYFSABKAsyKC5hZ2VudGFzc2lzdHByb3RvLlNlbmRDaGF0TWVzc2FnZVJlcXVlc3QSSgoXQ2hhdE1lc3NhZ2VOb3RpZmljYXRpb24YFiABKAsyKS5hZ2VudGFzc2lzdHByb3RvLkNoYXRNZXNzYWdlTm90aWZpY2F0aW9uEj4KEVVzZXJMb2dpblJlc3BvbnNlGBcgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5Vc2VyTG9naW5SZXNwb25zZRJcCiBVc2VyQ29ubmVjdGlvblN0YXR1c05vdGlmaWNhdGlvbhgYIAEoCzIyLmFnZW50YXNzaXN0cHJvdG8uVXNlckNvbm5lY3Rpb25TdGF0dXNOb3RpZmljYXRpb24STAoYRm9yd2FyZFN0YXRlUXVlcnlSZXF1ZXN0GBkgASgLMiouYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkU3RhdGVRdWVyeVJlcXVlc3QSTgoZRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRgaIAEoCzIrLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRJaCh9Gb3J3YXJkU3RhdGVDaGFuZ2VkTm90aWZpY2F0aW9uGBsgASgLMjEuYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkU3RhdGVDaGFuZ2VkTm90aWZpY2F0aW9uElwKIEZvcndhcmREZWxpdmVyeUVycm9yTm90aWZpY2F0aW9uGBwgASgLMjIuYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkRGVsaXZlcnlFcnJvck5vdGlmaWNhdGlvbhJCChNSZXNldFRpbWVvdXRSZXF1ZXN0GB0gASgLMiUuYWdlbnRhc3Npc3Rwcm90by5SZXNldFRpbWVvdXRSZXF1ZXN0EkQKFFJlc2V0VGltZW91dFJlc3BvbnNlGB4gASgLMiYuYWdlbnRhc3Npc3Rwcm90by5SZXNldFRpbWVvdXRSZXNwb25zZRIQCghTdHJQYXJhbRgMIAEoCRIQCghOaWNrbmFtZRgSIAEoCTLsAwoOU3J2QWdlbnRBc3Npc3QSWgoLQXNrUXVlc3Rpb24SJC5hZ2VudGFzc2lzdHByb3RvLkFza1F1ZXN0aW9uUmVxdWVzdBolLmFnZW50YXNzaXN0cHJvdG8uQXNrUXVlc3Rpb25SZXNwb25zZRJXCgpXb3JrUmVwb3J0EiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdBokLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlc3BvbnNlEmQKEVNlbmRNY3BDbGllbnRJbmZvEiYuYWdlbnRhc3Npc3Rwcm90by5NY3BDbGllbnRJbmZvUmVxdWVzdBonLmFnZW50YXNzaXN0cHJvdG8uTWNwQ2xpZW50SW5mb1Jlc3BvbnNlEloKCUhlYXJ0YmVhdBIlLmFnZW50YXNzaXN0cHJvdG8uTWNwSGVhcnRiZWF0UmVxdWVzdBomLmFnZW50YXNzaXN0cHJvdG8uTWNwSGVhcnRiZWF0UmVzcG9uc2USYwoQR2V0UmVxdWVzdFN0YXR1cxImLmFnZW50YXNzaXN0cHJvdG8uUmVxdWVzdFN0YXR1c1JlcXVlc3QaJy5hZ2VudGFzc2lzdHByb3RvLlJlcXVlc3RTdGF0dXNSZXNwb25zZUJ9Ci9jb2RlLmFnZW50YXNzaXN0YW50LmZsdXR0ZXIuZmx1dHRlcmNsaWVudC5wcm90b0IQQWdlbnRBc3Npc3RQcm90b1ABWjZnaXRodWIuY29tL3lhbmdqdW5jb2RlL2FnZW50YXNzaXN0YW50L2FnZW50YXNzaXN0cHJvdG9iBnByb3RvMw");
+  fileDesc("ChFhZ2VudGFzc2lzdC5wcm90bxIQYWdlbnRhc3Npc3Rwcm90byIpCgtUZXh0Q29udGVudBIMCgR0eXBlGAEgASgJEgwKBHRleHQYAiABKAkiPQoMSW1hZ2VDb250ZW50EgwKBHR5cGUYASABKAkSDAoEZGF0YRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkiPQoMQXVkaW9Db250ZW50EgwKBHR5cGUYASABKAkSDAoEZGF0YRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkiTgoQRW1iZWRkZWRSZXNvdXJjZRIMCgR0eXBlGAEgASgJEgsKA3VyaRgCIAEoCRIRCgltaW1lX3R5cGUYAyABKAkSDAoEZGF0YRgEIAEoDCLqAQoQTWNwUmVzdWx0Q29udGVudBIMCgR0eXBlGAEgASgFEisKBHRleHQYAiABKAsyHS5hZ2VudGFzc2lzdHByb3RvLlRleHRDb250ZW50Ei0KBWltYWdlGAMgASgLMh4uYWdlbnRhc3Npc3Rwcm90by5JbWFnZUNvbnRlbnQSLQoFYXVkaW8YBCABKAsyHi5hZ2VudGFzc2lzdHByb3RvLkF1ZGlvQ29udGVudBI9ChFlbWJlZGRlZF9yZXNvdXJjZRgFIAEoCzIiLmFnZW50YXNzaXN0cHJvdG8uRW1iZWRkZWRSZXNvdXJjZSIKCghNc2dFbXB0eSIsCgZPcHRpb24SDQoFbGFiZWwYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkieQoIUXVlc3Rpb24SEAoIcXVlc3Rpb24YASABKAkSDgoGaGVhZGVyGAIgASgJEikKB29wdGlvbnMYAyADKAsyGC5hZ2VudGFzc2lzdHByb3RvLk9wdGlvbhIQCghtdWx0aXBsZRgEIAEoCBIOCgZjdXN0b20YBSABKAgizQEKFU1jcEFza1F1ZXN0aW9uUmVxdWVzdBIYChBQcm9qZWN0RGlyZWN0b3J5GAEgASgJEhQKCFF1ZXN0aW9uGAIgASgJQgIYARIPCgdUaW1lb3V0GAMgASgFEhEKCUFnZW50TmFtZRgEIAEoCRIaChJSZWFzb25pbmdNb2RlbE5hbWUYBSABKAkSFQoNTWNwQ2xpZW50TmFtZRgGIAEoCRItCglRdWVzdGlvbnMYByADKAsyGi5hZ2VudGFzc2lzdHByb3RvLlF1ZXN0aW9uIqYBChJBc2tRdWVzdGlvblJlcXVlc3QSCgoCSUQYASABKAkSEQoJVXNlclRva2VuGAIgASgJEjgKB1JlcXVlc3QYAyABKAsyJy5hZ2VudGFzc2lzdHByb3RvLk1jcEFza1F1ZXN0aW9uUmVxdWVzdBIRCglUaW1lc3RhbXAYBCABKAMSEQoJU2Vzc2lvbklkGAUgASgJEhEKCUV4cGlyZXNBdBgGIAEoAyLUAQoTQXNrUXVlc3Rpb25SZXNwb25zZRIKCgJJRBgBIAEoCRIPCgdJc0Vycm9yGAIgASgIEj0KBE1ldGEYAyADKAsyLy5hZ2VudGFzc2lzdHByb3RvLkFza1F1ZXN0aW9uUmVzcG9uc2UuTWV0YUVudHJ5EjQKCGNvbnRlbnRzGAQgAygLMiIuYWdlbnRhc3Npc3Rwcm90by5NY3BSZXN1bHRDb250ZW50GisKCU1ldGFFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpgBChRNY3BXb3JrUmVwb3J0UmVxdWVzdBIYChBQcm9qZWN0RGlyZWN0b3J5GAEgASgJEg8KB1N1bW1hcnkYAiABKAkSDwoHVGltZW91dBgDIAEoBRIRCglBZ2VudE5hbWUYBCABKAkSGgoSUmVhc29uaW5nTW9kZWxOYW1lGAUgASgJEhUKDU1jcENsaWVudE5hbWUYBiABKAkipAEKEVdvcmtSZXBvcnRSZXF1ZXN0EgoKAklEGAEgASgJEhEKCVVzZXJUb2tlbhgCIAEoCRI3CgdSZXF1ZXN0GAMgASgLMiYuYWdlbnRhc3Npc3Rwcm90by5NY3BXb3JrUmVwb3J0UmVxdWVzdBIRCglUaW1lc3RhbXAYBCABKAMSEQoJU2Vzc2lvbklkGAUgASgJEhEKCUV4cGlyZXNBdBgGIAEoAyLSAQoSV29ya1JlcG9ydFJlc3BvbnNlEgoKAklEGAEgASgJEg8KB0lzRXJyb3IYAiABKAgSPAoETWV0YRgDIAMoCzIuLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlc3BvbnNlLk1ldGFFbnRyeRI0Cghjb250ZW50cxgEIAMoCzIiLmFnZW50YXNzaXN0cHJvdG8uTWNwUmVzdWx0Q29udGVudBorCglNZXRhRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJxChFNY3BDbGllbnRJbmZvRGF0YRIXCg9Qcm90b2NvbFZlcnNpb24YASABKAkSGAoQQ2FwYWJpbGl0aWVzSnNvbhgCIAEoCRISCgpDbGllbnROYW1lGAMgASgJEhUKDUNsaWVudFZlcnNpb24YBCABKAkifgoUTWNwQ2xpZW50SW5mb1JlcXVlc3QSCgoCSUQYASABKAkSEQoJVXNlclRva2VuGAIgASgJEjQKB1JlcXVlc3QYAyABKAsyIy5hZ2VudGFzc2lzdHByb3RvLk1jcENsaWVudEluZm9EYXRhEhEKCVRpbWVzdGFtcBgEIAEoAyIoChVNY3BDbGllbnRJbmZvUmVzcG9uc2USDwoHU3VjY2VzcxgBIAEoCCIyChtDaGVja01lc3NhZ2VWYWxpZGl0eVJlcXVlc3QSEwoLcmVxdWVzdF9pZHMYASADKAkinwEKHENoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2USTgoIdmFsaWRpdHkYASADKAsyPC5hZ2VudGFzc2lzdHByb3RvLkNoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2UuVmFsaWRpdHlFbnRyeRovCg1WYWxpZGl0eUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCDoCOAEiLwoZR2V0UGVuZGluZ01lc3NhZ2VzUmVxdWVzdBISCgp1c2VyX3Rva2VuGAEgASgJIuUBCg5QZW5kaW5nTWVzc2FnZRIUCgxtZXNzYWdlX3R5cGUYASABKAkSQgoUYXNrX3F1ZXN0aW9uX3JlcXVlc3QYAiABKAsyJC5hZ2VudGFzc2lzdHByb3RvLkFza1F1ZXN0aW9uUmVxdWVzdBJAChN3b3JrX3JlcG9ydF9yZXF1ZXN0GAMgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdBISCgpjcmVhdGVkX2F0GAQgASgDEg8KB3RpbWVvdXQYBSABKAUSEgoKZXhwaXJlc19hdBgGIAEoAyJtChpHZXRQZW5kaW5nTWVzc2FnZXNSZXNwb25zZRI6ChBwZW5kaW5nX21lc3NhZ2VzGAEgAygLMiAuYWdlbnRhc3Npc3Rwcm90by5QZW5kaW5nTWVzc2FnZRITCgt0b3RhbF9jb3VudBgCIAEoBSJtChxSZXF1ZXN0Q2FuY2VsbGVkTm90aWZpY2F0aW9uEhIKCnJlcXVlc3RfaWQYASABKAkSDgoGcmVhc29uGAIgASgJEhQKDG1lc3NhZ2VfdHlwZRgDIAEoCRITCgtyZWFzb25fY29kZRgEIAEoCSJOChNNY3BIZWFydGJlYXRSZXF1ZXN0EhEKCVNlc3Npb25JZBgBIAEoCRIRCglVc2VyVG9rZW4YAiABKAkSEQoJVGltZXN0YW1wGAMgASgDIicKFE1jcEhlYXJ0YmVhdFJlc3BvbnNlEg8KB1N1Y2Nlc3MYASABKAgiQwoTUmVzZXRUaW1lb3V0UmVxdWVzdBIRCglSZXF1ZXN0SWQYASABKAkSGQoRZXh0ZW5kX2J5X3NlY29uZHMYAiABKAUiOgoUUmVzZXRUaW1lb3V0UmVzcG9uc2USEQoJUmVxdWVzdElkGAEgASgJEg8KB1N1Y2Nlc3MYAiABKAgi1AEKIVJlcXVlc3RUaW1lb3V0VXBkYXRlZE5vdGlmaWNhdGlvbhISCgpyZXF1ZXN0X2lkGAEgASgJEhQKDG1lc3NhZ2VfdHlwZRgCIAEoCRISCgpleHBpcmVzX2F0GAMgASgDEhsKE2Fic29sdXRlX2V4cGlyZXNfYXQYBCABKAMSGgoSaW5hY3Rpdml0eV90aW1lb3V0GAUgASgFEh4KFmxhc3RfZXh0ZW5zaW9uX3NlY29uZHMYBiABKAUSGAoQbWFudWFsX2V4dGVuc2lvbhgHIAEoCCIpChRSZXF1ZXN0U3RhdHVzUmVxdWVzdBIRCglSZXF1ZXN0SWQYASABKAkiOwoVUmVxdWVzdFN0YXR1c1Jlc3BvbnNlEhEKCVJlcXVlc3RJZBgBIAEoCRIPCgdQZW5kaW5nGAIgASgIIkcKCk9ubGluZVVzZXISEQoJY2xpZW50X2lkGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJEhQKDGNvbm5lY3RlZF9hdBgDIAEoAyIrChVHZXRPbmxpbmVVc2Vyc1JlcXVlc3QSEgoKdXNlcl90b2tlbhgBIAEoCSJhChZHZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlEjIKDG9ubGluZV91c2VycxgBIAMoCzIcLmFnZW50YXNzaXN0cHJvdG8uT25saW5lVXNlchITCgt0b3RhbF9jb3VudBgCIAEoBSLmAQoLQ2hhdE1lc3NhZ2USEgoKbWVzc2FnZV9pZBgBIAEoCRIYChBzZW5kZXJfY2xpZW50X2lkGAIgASgJEhcKD3NlbmRlcl9uaWNrbmFtZRgDIAEoCRIaChJyZWNlaXZlcl9jbGllbnRfaWQYBCABKAkSGQoRcmVjZWl2ZXJfbmlja25hbWUYBSABKAkSDwoHY29udGVudBgGIAEoCRIPCgdzZW50X2F0GAcgASgDEjcKDmZvcndhcmRfdGFyZ2V0GAggASgLMh8uYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkVGFyZ2V0Ip0BCg1Gb3J3YXJkVGFyZ2V0EjIKBG1vZGUYASABKA4yJC5hZ2VudGFzc2lzdHByb3RvLkZvcndhcmRUYXJnZXQuTW9kZRIRCgl3aW5kb3dfaWQYAiABKAkiRQoETW9kZRIUChBNT0RFX1VOU1BFQ0lGSUVEEAASEgoORk9DVVNFRF9XSU5ET1cQARITCg9TUEVDSUZJQ19XSU5ET1cQAiI1ChFGb3J3YXJkV2luZG93SXRlbRIRCgl3aW5kb3dfaWQYASABKAkSDQoFdGl0bGUYAiABKAkifgoWU2VuZENoYXRNZXNzYWdlUmVxdWVzdBIaChJyZWNlaXZlcl9jbGllbnRfaWQYASABKAkSDwoHY29udGVudBgCIAEoCRI3Cg5mb3J3YXJkX3RhcmdldBgDIAEoCzIfLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFRhcmdldCJOChdDaGF0TWVzc2FnZU5vdGlmaWNhdGlvbhIzCgxjaGF0X21lc3NhZ2UYASABKAsyHS5hZ2VudGFzc2lzdHByb3RvLkNoYXRNZXNzYWdlImUKGEZvcndhcmRTdGF0ZVF1ZXJ5UmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEhgKEHRhcmdldF9jbGllbnRfaWQYAiABKAkSGwoTcmVxdWVzdGVyX2NsaWVudF9pZBgDIAEoCSK1AQoZRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEhgKEHRhcmdldF9jbGllbnRfaWQYAiABKAkSGwoTcmVzcG9uZGVyX2NsaWVudF9pZBgDIAEoCRIXCg9mb3J3YXJkX2VuYWJsZWQYBCABKAgSNAoHd2luZG93cxgFIAMoCzIjLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFdpbmRvd0l0ZW0iigEKH0ZvcndhcmRTdGF0ZUNoYW5nZWROb3RpZmljYXRpb24SGAoQc291cmNlX2NsaWVudF9pZBgBIAEoCRIXCg9mb3J3YXJkX2VuYWJsZWQYAiABKAgSNAoHd2luZG93cxgDIAMoCzIjLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFdpbmRvd0l0ZW0ifwogRm9yd2FyZERlbGl2ZXJ5RXJyb3JOb3RpZmljYXRpb24SGAoQdGFyZ2V0X2NsaWVudF9pZBgBIAEoCRIWCg5wZWVyX2NsaWVudF9pZBgCIAEoCRIZChFpbnZhbGlkX3dpbmRvd19pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkiTgoRVXNlckxvZ2luUmVzcG9uc2USEQoJY2xpZW50X2lkGAEgASgJEg8KB3N1Y2Nlc3MYAiABKAgSFQoNZXJyb3JfbWVzc2FnZRgDIAEoCSJxCiBVc2VyQ29ubmVjdGlvblN0YXR1c05vdGlmaWNhdGlvbhIqCgR1c2VyGAEgASgLMhwuYWdlbnRhc3Npc3Rwcm90by5PbmxpbmVVc2VyEg4KBnN0YXR1cxgCIAEoCRIRCgl0aW1lc3RhbXAYAyABKAMi9Q0KEFdlYnNvY2tldE1lc3NhZ2USCwoDQ21kGAEgASgJEkAKEkFza1F1ZXN0aW9uUmVxdWVzdBgCIAEoCzIkLmFnZW50YXNzaXN0cHJvdG8uQXNrUXVlc3Rpb25SZXF1ZXN0Ej4KEVdvcmtSZXBvcnRSZXF1ZXN0GAMgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdBJCChNBc2tRdWVzdGlvblJlc3BvbnNlGAQgASgLMiUuYWdlbnRhc3Npc3Rwcm90by5Bc2tRdWVzdGlvblJlc3BvbnNlEkAKEldvcmtSZXBvcnRSZXNwb25zZRgFIAEoCzIkLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlc3BvbnNlElIKG0NoZWNrTWVzc2FnZVZhbGlkaXR5UmVxdWVzdBgNIAEoCzItLmFnZW50YXNzaXN0cHJvdG8uQ2hlY2tNZXNzYWdlVmFsaWRpdHlSZXF1ZXN0ElQKHENoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2UYDiABKAsyLi5hZ2VudGFzc2lzdHByb3RvLkNoZWNrTWVzc2FnZVZhbGlkaXR5UmVzcG9uc2USTgoZR2V0UGVuZGluZ01lc3NhZ2VzUmVxdWVzdBgPIAEoCzIrLmFnZW50YXNzaXN0cHJvdG8uR2V0UGVuZGluZ01lc3NhZ2VzUmVxdWVzdBJQChpHZXRQZW5kaW5nTWVzc2FnZXNSZXNwb25zZRgQIAEoCzIsLmFnZW50YXNzaXN0cHJvdG8uR2V0UGVuZGluZ01lc3NhZ2VzUmVzcG9uc2USVAocUmVxdWVzdENhbmNlbGxlZE5vdGlmaWNhdGlvbhgRIAEoCzIuLmFnZW50YXNzaXN0cHJvdG8uUmVxdWVzdENhbmNlbGxlZE5vdGlmaWNhdGlvbhJGChVHZXRPbmxpbmVVc2Vyc1JlcXVlc3QYEyABKAsyJy5hZ2VudGFzc2lzdHByb3RvLkdldE9ubGluZVVzZXJzUmVxdWVzdBJIChZHZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlGBQgASgLMiguYWdlbnRhc3Npc3Rwcm90by5HZXRPbmxpbmVVc2Vyc1Jlc3BvbnNlEkgKFlNlbmRDaGF0TWVzc2FnZVJlcXVlc3QYFSABKAsyKC5hZ2VudGFzc2lzdHByb3RvLlNlbmRDaGF0TWVzc2FnZVJlcXVlc3QSSgoXQ2hhdE1lc3NhZ2VOb3RpZmljYXRpb24YFiABKAsyKS5hZ2VudGFzc2lzdHByb3RvLkNoYXRNZXNzYWdlTm90aWZpY2F0aW9uEj4KEVVzZXJMb2dpblJlc3BvbnNlGBcgASgLMiMuYWdlbnRhc3Npc3Rwcm90by5Vc2VyTG9naW5SZXNwb25zZRJcCiBVc2VyQ29ubmVjdGlvblN0YXR1c05vdGlmaWNhdGlvbhgYIAEoCzIyLmFnZW50YXNzaXN0cHJvdG8uVXNlckNvbm5lY3Rpb25TdGF0dXNOb3RpZmljYXRpb24STAoYRm9yd2FyZFN0YXRlUXVlcnlSZXF1ZXN0GBkgASgLMiouYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkU3RhdGVRdWVyeVJlcXVlc3QSTgoZRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRgaIAEoCzIrLmFnZW50YXNzaXN0cHJvdG8uRm9yd2FyZFN0YXRlUXVlcnlSZXNwb25zZRJaCh9Gb3J3YXJkU3RhdGVDaGFuZ2VkTm90aWZpY2F0aW9uGBsgASgLMjEuYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkU3RhdGVDaGFuZ2VkTm90aWZpY2F0aW9uElwKIEZvcndhcmREZWxpdmVyeUVycm9yTm90aWZpY2F0aW9uGBwgASgLMjIuYWdlbnRhc3Npc3Rwcm90by5Gb3J3YXJkRGVsaXZlcnlFcnJvck5vdGlmaWNhdGlvbhJCChNSZXNldFRpbWVvdXRSZXF1ZXN0GB0gASgLMiUuYWdlbnRhc3Npc3Rwcm90by5SZXNldFRpbWVvdXRSZXF1ZXN0EkQKFFJlc2V0VGltZW91dFJlc3BvbnNlGB4gASgLMiYuYWdlbnRhc3Npc3Rwcm90by5SZXNldFRpbWVvdXRSZXNwb25zZRJeCiFSZXF1ZXN0VGltZW91dFVwZGF0ZWROb3RpZmljYXRpb24YHyABKAsyMy5hZ2VudGFzc2lzdHByb3RvLlJlcXVlc3RUaW1lb3V0VXBkYXRlZE5vdGlmaWNhdGlvbhIQCghTdHJQYXJhbRgMIAEoCRIQCghOaWNrbmFtZRgSIAEoCTLsAwoOU3J2QWdlbnRBc3Npc3QSWgoLQXNrUXVlc3Rpb24SJC5hZ2VudGFzc2lzdHByb3RvLkFza1F1ZXN0aW9uUmVxdWVzdBolLmFnZW50YXNzaXN0cHJvdG8uQXNrUXVlc3Rpb25SZXNwb25zZRJXCgpXb3JrUmVwb3J0EiMuYWdlbnRhc3Npc3Rwcm90by5Xb3JrUmVwb3J0UmVxdWVzdBokLmFnZW50YXNzaXN0cHJvdG8uV29ya1JlcG9ydFJlc3BvbnNlEmQKEVNlbmRNY3BDbGllbnRJbmZvEiYuYWdlbnRhc3Npc3Rwcm90by5NY3BDbGllbnRJbmZvUmVxdWVzdBonLmFnZW50YXNzaXN0cHJvdG8uTWNwQ2xpZW50SW5mb1Jlc3BvbnNlEloKCUhlYXJ0YmVhdBIlLmFnZW50YXNzaXN0cHJvdG8uTWNwSGVhcnRiZWF0UmVxdWVzdBomLmFnZW50YXNzaXN0cHJvdG8uTWNwSGVhcnRiZWF0UmVzcG9uc2USYwoQR2V0UmVxdWVzdFN0YXR1cxImLmFnZW50YXNzaXN0cHJvdG8uUmVxdWVzdFN0YXR1c1JlcXVlc3QaJy5hZ2VudGFzc2lzdHByb3RvLlJlcXVlc3RTdGF0dXNSZXNwb25zZUJ9Ci9jb2RlLmFnZW50YXNzaXN0YW50LmZsdXR0ZXIuZmx1dHRlcmNsaWVudC5wcm90b0IQQWdlbnRBc3Npc3RQcm90b1ABWjZnaXRodWIuY29tL3lhbmdqdW5jb2RlL2FnZW50YXNzaXN0YW50L2FnZW50YXNzaXN0cHJvdG9iBnByb3RvMw");
 
 /**
  * TextContent represents text provided to or from an LLM.
@@ -391,6 +391,13 @@ export type AskQuestionRequest = Message<"agentassistproto.AskQuestionRequest"> 
    * @generated from field: string SessionId = 5;
    */
   SessionId: string;
+
+  /**
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   *
+   * @generated from field: int64 ExpiresAt = 6;
+   */
+  ExpiresAt: bigint;
 };
 
 /**
@@ -453,7 +460,7 @@ export type McpWorkReportRequest = Message<"agentassistproto.McpWorkReportReques
   Summary: string;
 
   /**
-   * inactivity timeout in seconds, default is 600s. The timer restarts
+   * inactivity timeout in seconds, default is 300s. The timer restarts
    * whenever the user is active on this request (see ResetTimeoutRequest).
    *
    * @generated from field: int32 Timeout = 3;
@@ -529,6 +536,13 @@ export type WorkReportRequest = Message<"agentassistproto.WorkReportRequest"> & 
    * @generated from field: string SessionId = 5;
    */
   SessionId: string;
+
+  /**
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   *
+   * @generated from field: int64 ExpiresAt = 6;
+   */
+  ExpiresAt: bigint;
 };
 
 /**
@@ -769,6 +783,13 @@ export type PendingMessage = Message<"agentassistproto.PendingMessage"> & {
    * @generated from field: int32 timeout = 5;
    */
   timeout: number;
+
+  /**
+   * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+   *
+   * @generated from field: int64 expires_at = 6;
+   */
+  expiresAt: bigint;
 };
 
 /**
@@ -906,9 +927,8 @@ export const McpHeartbeatResponseSchema: GenMessage<McpHeartbeatResponse> = /*@_
   messageDesc(file_agentassist, 24);
 
 /**
- * ResetTimeoutRequest represents a request from a client to reset the
- * inactivity timeout of a pending request because the user is actively
- * typing/editing, so the server should not expire the request while they work.
+ * ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+ * or an explicit manual extension requested through the countdown refresh button.
  *
  * Semantics: the inactivity timer is restarted with the FULL timeout of the
  * request (not the remaining one), i.e. the pending request gets another
@@ -925,6 +945,15 @@ export type ResetTimeoutRequest = Message<"agentassistproto.ResetTimeoutRequest"
    * @generated from field: string RequestId = 1;
    */
   RequestId: string;
+
+  /**
+   * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+   * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+   * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+   *
+   * @generated from field: int32 extend_by_seconds = 2;
+   */
+  extendBySeconds: number;
 };
 
 /**
@@ -966,6 +995,71 @@ export const ResetTimeoutResponseSchema: GenMessage<ResetTimeoutResponse> = /*@_
   messageDesc(file_agentassist, 26);
 
 /**
+ * RequestTimeoutUpdatedNotification 表示某个待处理请求的权威自动取消时间
+ * 已发生变化。服务器会向同一 token 的所有客户端广播该通知，让倒计时在多端
+ * 保持一致。
+ *
+ * @generated from message agentassistproto.RequestTimeoutUpdatedNotification
+ */
+export type RequestTimeoutUpdatedNotification = Message<"agentassistproto.RequestTimeoutUpdatedNotification"> & {
+  /**
+   * 请求 id
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * 消息类型："AskQuestion" 或 "WorkReport"
+   *
+   * @generated from field: string message_type = 2;
+   */
+  messageType: string;
+
+  /**
+   * 当前权威自动取消时间（UTC 毫秒时间戳）
+   *
+   * @generated from field: int64 expires_at = 3;
+   */
+  expiresAt: bigint;
+
+  /**
+   * 绝对生存期截止时间（UTC 毫秒时间戳），续期不能超过该时间
+   *
+   * @generated from field: int64 absolute_expires_at = 4;
+   */
+  absoluteExpiresAt: bigint;
+
+  /**
+   * 请求原始无活动 timeout（秒）
+   *
+   * @generated from field: int32 inactivity_timeout = 5;
+   */
+  inactivityTimeout: number;
+
+  /**
+   * 本次手动续期秒数；普通活动重置为 0
+   *
+   * @generated from field: int32 last_extension_seconds = 6;
+   */
+  lastExtensionSeconds: number;
+
+  /**
+   * 是否由刷新按钮触发的手动续期
+   *
+   * @generated from field: bool manual_extension = 7;
+   */
+  manualExtension: boolean;
+};
+
+/**
+ * Describes the message agentassistproto.RequestTimeoutUpdatedNotification.
+ * Use `create(RequestTimeoutUpdatedNotificationSchema)` to create a new message.
+ */
+export const RequestTimeoutUpdatedNotificationSchema: GenMessage<RequestTimeoutUpdatedNotification> = /*@__PURE__*/
+  messageDesc(file_agentassist, 27);
+
+/**
  * RequestStatusRequest asks the server whether a request is still pending.
  * MCP initiators use it as a liveness watchdog: the server owns the inactivity
  * timeout, so the MCP side polls instead of imposing its own wall clock.
@@ -986,7 +1080,7 @@ export type RequestStatusRequest = Message<"agentassistproto.RequestStatusReques
  * Use `create(RequestStatusRequestSchema)` to create a new message.
  */
 export const RequestStatusRequestSchema: GenMessage<RequestStatusRequest> = /*@__PURE__*/
-  messageDesc(file_agentassist, 27);
+  messageDesc(file_agentassist, 28);
 
 /**
  * RequestStatusResponse reports whether a request is still pending.
@@ -1014,7 +1108,7 @@ export type RequestStatusResponse = Message<"agentassistproto.RequestStatusRespo
  * Use `create(RequestStatusResponseSchema)` to create a new message.
  */
 export const RequestStatusResponseSchema: GenMessage<RequestStatusResponse> = /*@__PURE__*/
-  messageDesc(file_agentassist, 28);
+  messageDesc(file_agentassist, 29);
 
 /**
  * OnlineUser represents an online user with the same token
@@ -1049,7 +1143,7 @@ export type OnlineUser = Message<"agentassistproto.OnlineUser"> & {
  * Use `create(OnlineUserSchema)` to create a new message.
  */
 export const OnlineUserSchema: GenMessage<OnlineUser> = /*@__PURE__*/
-  messageDesc(file_agentassist, 29);
+  messageDesc(file_agentassist, 30);
 
 /**
  * GetOnlineUsersRequest represents a request to get online users with the same
@@ -1071,7 +1165,7 @@ export type GetOnlineUsersRequest = Message<"agentassistproto.GetOnlineUsersRequ
  * Use `create(GetOnlineUsersRequestSchema)` to create a new message.
  */
 export const GetOnlineUsersRequestSchema: GenMessage<GetOnlineUsersRequest> = /*@__PURE__*/
-  messageDesc(file_agentassist, 30);
+  messageDesc(file_agentassist, 31);
 
 /**
  * GetOnlineUsersResponse represents the response containing online users
@@ -1099,7 +1193,7 @@ export type GetOnlineUsersResponse = Message<"agentassistproto.GetOnlineUsersRes
  * Use `create(GetOnlineUsersResponseSchema)` to create a new message.
  */
 export const GetOnlineUsersResponseSchema: GenMessage<GetOnlineUsersResponse> = /*@__PURE__*/
-  messageDesc(file_agentassist, 31);
+  messageDesc(file_agentassist, 32);
 
 /**
  * ChatMessage represents a chat message between users
@@ -1169,7 +1263,7 @@ export type ChatMessage = Message<"agentassistproto.ChatMessage"> & {
  * Use `create(ChatMessageSchema)` to create a new message.
  */
 export const ChatMessageSchema: GenMessage<ChatMessage> = /*@__PURE__*/
-  messageDesc(file_agentassist, 32);
+  messageDesc(file_agentassist, 33);
 
 /**
  * ForwardTarget describes how receiver should forward content to system input
@@ -1197,7 +1291,7 @@ export type ForwardTarget = Message<"agentassistproto.ForwardTarget"> & {
  * Use `create(ForwardTargetSchema)` to create a new message.
  */
 export const ForwardTargetSchema: GenMessage<ForwardTarget> = /*@__PURE__*/
-  messageDesc(file_agentassist, 33);
+  messageDesc(file_agentassist, 34);
 
 /**
  * @generated from enum agentassistproto.ForwardTarget.Mode
@@ -1227,7 +1321,7 @@ export enum ForwardTarget_Mode {
  * Describes the enum agentassistproto.ForwardTarget.Mode.
  */
 export const ForwardTarget_ModeSchema: GenEnum<ForwardTarget_Mode> = /*@__PURE__*/
-  enumDesc(file_agentassist, 33, 0);
+  enumDesc(file_agentassist, 34, 0);
 
 /**
  * ForwardWindowItem describes one forwardable system window
@@ -1255,7 +1349,7 @@ export type ForwardWindowItem = Message<"agentassistproto.ForwardWindowItem"> & 
  * Use `create(ForwardWindowItemSchema)` to create a new message.
  */
 export const ForwardWindowItemSchema: GenMessage<ForwardWindowItem> = /*@__PURE__*/
-  messageDesc(file_agentassist, 34);
+  messageDesc(file_agentassist, 35);
 
 /**
  * SendChatMessageRequest represents a request to send a chat message
@@ -1290,7 +1384,7 @@ export type SendChatMessageRequest = Message<"agentassistproto.SendChatMessageRe
  * Use `create(SendChatMessageRequestSchema)` to create a new message.
  */
 export const SendChatMessageRequestSchema: GenMessage<SendChatMessageRequest> = /*@__PURE__*/
-  messageDesc(file_agentassist, 35);
+  messageDesc(file_agentassist, 36);
 
 /**
  * ChatMessageNotification represents a notification of a new chat message
@@ -1311,7 +1405,7 @@ export type ChatMessageNotification = Message<"agentassistproto.ChatMessageNotif
  * Use `create(ChatMessageNotificationSchema)` to create a new message.
  */
 export const ChatMessageNotificationSchema: GenMessage<ChatMessageNotification> = /*@__PURE__*/
-  messageDesc(file_agentassist, 36);
+  messageDesc(file_agentassist, 37);
 
 /**
  * ForwardStateQueryRequest asks target client to report forward capability and windows
@@ -1346,7 +1440,7 @@ export type ForwardStateQueryRequest = Message<"agentassistproto.ForwardStateQue
  * Use `create(ForwardStateQueryRequestSchema)` to create a new message.
  */
 export const ForwardStateQueryRequestSchema: GenMessage<ForwardStateQueryRequest> = /*@__PURE__*/
-  messageDesc(file_agentassist, 37);
+  messageDesc(file_agentassist, 38);
 
 /**
  * ForwardStateQueryResponse returns forward capability and window list
@@ -1395,7 +1489,7 @@ export type ForwardStateQueryResponse = Message<"agentassistproto.ForwardStateQu
  * Use `create(ForwardStateQueryResponseSchema)` to create a new message.
  */
 export const ForwardStateQueryResponseSchema: GenMessage<ForwardStateQueryResponse> = /*@__PURE__*/
-  messageDesc(file_agentassist, 38);
+  messageDesc(file_agentassist, 39);
 
 /**
  * ForwardStateChangedNotification notifies peers that sender's forward state changed
@@ -1430,7 +1524,7 @@ export type ForwardStateChangedNotification = Message<"agentassistproto.ForwardS
  * Use `create(ForwardStateChangedNotificationSchema)` to create a new message.
  */
 export const ForwardStateChangedNotificationSchema: GenMessage<ForwardStateChangedNotification> = /*@__PURE__*/
-  messageDesc(file_agentassist, 39);
+  messageDesc(file_agentassist, 40);
 
 /**
  * ForwardDeliveryErrorNotification reports receiver could not forward to selected window
@@ -1472,7 +1566,7 @@ export type ForwardDeliveryErrorNotification = Message<"agentassistproto.Forward
  * Use `create(ForwardDeliveryErrorNotificationSchema)` to create a new message.
  */
 export const ForwardDeliveryErrorNotificationSchema: GenMessage<ForwardDeliveryErrorNotification> = /*@__PURE__*/
-  messageDesc(file_agentassist, 40);
+  messageDesc(file_agentassist, 41);
 
 /**
  * UserLoginResponse represents the response to a user login
@@ -1507,7 +1601,7 @@ export type UserLoginResponse = Message<"agentassistproto.UserLoginResponse"> & 
  * Use `create(UserLoginResponseSchema)` to create a new message.
  */
 export const UserLoginResponseSchema: GenMessage<UserLoginResponse> = /*@__PURE__*/
-  messageDesc(file_agentassist, 41);
+  messageDesc(file_agentassist, 42);
 
 /**
  * UserConnectionStatusNotification represents a notification when a user
@@ -1543,7 +1637,7 @@ export type UserConnectionStatusNotification = Message<"agentassistproto.UserCon
  * Use `create(UserConnectionStatusNotificationSchema)` to create a new message.
  */
 export const UserConnectionStatusNotificationSchema: GenMessage<UserConnectionStatusNotification> = /*@__PURE__*/
-  messageDesc(file_agentassist, 42);
+  messageDesc(file_agentassist, 43);
 
 /**
  * @generated from message agentassistproto.WebsocketMessage
@@ -1571,6 +1665,7 @@ export type WebsocketMessage = Message<"agentassistproto.WebsocketMessage"> & {
    * ResetTimeout: reset inactivity timeout of a pending request (client
    *   activity); the server replies with ResetTimeoutResponse only on failure
    * ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+   * RequestTimeoutUpdated: notification that the authoritative expiry changed
    *
    * @generated from field: string Cmd = 1;
    */
@@ -1724,6 +1819,13 @@ export type WebsocketMessage = Message<"agentassistproto.WebsocketMessage"> & {
   ResetTimeoutResponse?: ResetTimeoutResponse;
 
   /**
+   * request timeout updated notification
+   *
+   * @generated from field: agentassistproto.RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;
+   */
+  RequestTimeoutUpdatedNotification?: RequestTimeoutUpdatedNotification;
+
+  /**
    * str param
    *
    * @generated from field: string StrParam = 12;
@@ -1743,7 +1845,7 @@ export type WebsocketMessage = Message<"agentassistproto.WebsocketMessage"> & {
  * Use `create(WebsocketMessageSchema)` to create a new message.
  */
 export const WebsocketMessageSchema: GenMessage<WebsocketMessage> = /*@__PURE__*/
-  messageDesc(file_agentassist, 43);
+  messageDesc(file_agentassist, 44);
 
 /**
  * @generated from service agentassistproto.SrvAgentAssist

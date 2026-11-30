@@ -9,14 +9,14 @@ import type {
   OnlineUser,
   ChatMessage as ProtoChatMessage,
   Question,
-  Option
+  Option,
 } from '../proto/agentassist_pb';
 import {
   AskQuestionResponseSchema,
   WorkReportResponseSchema,
   McpResultContentSchema,
   TextContentSchema,
-  ChatMessageSchema
+  ChatMessageSchema,
 } from '../proto/agentassist_pb';
 import { create } from '@bufbuild/protobuf';
 import type { WebSocketServiceConfig } from '../services/websocket';
@@ -36,6 +36,7 @@ export interface ChatMessage {
   originalRequest?: AskQuestionRequest | WorkReportRequest;
   response?: AskQuestionResponse | WorkReportResponse;
   timeout: number | undefined;
+  expiresAt?: Date | undefined;
   replyText?: string;
   repliedAt?: Date;
   repliedByCurrentUser?: boolean;
@@ -59,6 +60,12 @@ export const useChatStore = defineStore('chat', () => {
   const protoChatMessages = ref<Map<string, ProtoChatMessage[]>>(new Map());
   const activeChatUser = ref<string | null>(null);
   const currentClientId = ref<string | null>(null);
+  const savedTimeoutExtension = Number(localStorage.getItem('timeout-extension-seconds'));
+  const timeoutExtensionSeconds = ref(
+    Number.isFinite(savedTimeoutExtension) && savedTimeoutExtension > 0
+      ? savedTimeoutExtension
+      : 180,
+  );
   // Per-request throttle for ResetTimeout frames. The server restarts the
   // inactivity timer on activity, but one frame per keystroke would be
   // wasteful, so collapse them.
@@ -74,18 +81,14 @@ export const useChatStore = defineStore('chat', () => {
   });
 
   const pendingQuestions = computed(() => {
-    return messages.value.filter(msg =>
-      msg.type === 'question' &&
-      msg.isFromAgent &&
-      !msg.isAnswered
+    return messages.value.filter(
+      (msg) => msg.type === 'question' && msg.isFromAgent && !msg.isAnswered,
     );
   });
 
   const pendingTasks = computed(() => {
-    return messages.value.filter(msg =>
-      msg.type === 'task' &&
-      msg.isFromAgent &&
-      !msg.isAnswered
+    return messages.value.filter(
+      (msg) => msg.type === 'task' && msg.isFromAgent && !msg.isAnswered,
     );
   });
 
@@ -123,7 +126,7 @@ export const useChatStore = defineStore('chat', () => {
         isConnecting.value = false;
         console.error('WebSocket error:', error);
         NotificationService.connectionError();
-      }
+      },
     };
 
     wsService.value = new WebSocketService(config);
@@ -177,6 +180,9 @@ export const useChatStore = defineStore('chat', () => {
         // Silent by design: the server only replies when a reset had no effect.
         handleResetTimeoutResponse(message);
         break;
+      case WebSocketCommands.REQUEST_TIMEOUT_UPDATED:
+        handleRequestTimeoutUpdated(message);
+        break;
       case WebSocketCommands.FORWARD_STATE_QUERY:
       case WebSocketCommands.FORWARD_STATE_QUERY_RESPONSE:
       case WebSocketCommands.FORWARD_STATE_CHANGED:
@@ -189,38 +195,64 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function formatQuestionsToMarkdown(questions: Question[]): string {
-    return questions.map(q => {
-      let md = '';
-      if (q.header) {
-        md += `### ${q.header}\n\n`;
-      }
-      if (q.question) {
-        md += `${q.question}\n\n`;
-      }
-      if (q.options && q.options.length > 0) {
-        md += q.options.map((opt: Option) => `- **${opt.label}** ${opt.description ? '- ' + opt.description : ''}`).join('\n');
-        md += '\n';
-      }
-      return md;
-    }).join('\n---\n\n');
+    return questions
+      .map((q) => {
+        let md = '';
+        if (q.header) {
+          md += `### ${q.header}\n\n`;
+        }
+        if (q.question) {
+          md += `${q.question}\n\n`;
+        }
+        if (q.options && q.options.length > 0) {
+          md += q.options
+            .map(
+              (opt: Option) =>
+                `- **${opt.label}** ${opt.description ? '- ' + opt.description : ''}`,
+            )
+            .join('\n');
+          md += '\n';
+        }
+        return md;
+      })
+      .join('\n---\n\n');
+  }
+
+  function buildExpiresAt(
+    request: AskQuestionRequest | WorkReportRequest,
+    timestamp: Date,
+    timeout: number | undefined,
+  ): Date | undefined {
+    if (request.ExpiresAt > 0n) {
+      return new Date(Number(request.ExpiresAt));
+    }
+    if (timeout && timeout > 0) {
+      return new Date(timestamp.getTime() + timeout * 1000);
+    }
+    return undefined;
   }
 
   function handleAskQuestion(request: AskQuestionRequest) {
+    const timestamp = request.Timestamp > 0n ? new Date(Number(request.Timestamp)) : new Date();
     const chatMessage: ChatMessage = {
       id: request.ID,
       type: 'question',
-      timestamp: request.Timestamp > 0n ? new Date(Number(request.Timestamp)) : new Date(),
-      content: (request.Request?.Questions && request.Request.Questions.length > 0)
-        ? formatQuestionsToMarkdown(request.Request.Questions)
-        : (request.Request?.Question || ''),
+      timestamp,
+      content:
+        request.Request?.Questions && request.Request.Questions.length > 0
+          ? formatQuestionsToMarkdown(request.Request.Questions)
+          : request.Request?.Question || '',
       projectDirectory: request.Request?.ProjectDirectory,
       isFromAgent: true,
       isAnswered: false,
       originalRequest: request,
       timeout: request.Request?.Timeout,
+      expiresAt: buildExpiresAt(request, timestamp, request.Request?.Timeout),
       ...(request.Request?.McpClientName ? { mcpClientName: request.Request.McpClientName } : {}),
       ...(request.Request?.AgentName ? { agentName: request.Request.AgentName } : {}),
-      ...(request.Request?.ReasoningModelName ? { reasoningModelName: request.Request.ReasoningModelName } : {})
+      ...(request.Request?.ReasoningModelName
+        ? { reasoningModelName: request.Request.ReasoningModelName }
+        : {}),
     };
 
     messages.value.push(chatMessage);
@@ -228,19 +260,23 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function handleWorkReport(request: WorkReportRequest) {
+    const timestamp = request.Timestamp > 0n ? new Date(Number(request.Timestamp)) : new Date();
     const chatMessage: ChatMessage = {
       id: request.ID,
       type: 'task',
-      timestamp: request.Timestamp > 0n ? new Date(Number(request.Timestamp)) : new Date(),
+      timestamp,
       content: request.Request?.Summary || '',
       projectDirectory: request.Request?.ProjectDirectory,
       isFromAgent: true,
       isAnswered: false,
       originalRequest: request,
       timeout: request.Request?.Timeout,
+      expiresAt: buildExpiresAt(request, timestamp, request.Request?.Timeout),
       ...(request.Request?.McpClientName ? { mcpClientName: request.Request.McpClientName } : {}),
       ...(request.Request?.AgentName ? { agentName: request.Request.AgentName } : {}),
-      ...(request.Request?.ReasoningModelName ? { reasoningModelName: request.Request.ReasoningModelName } : {})
+      ...(request.Request?.ReasoningModelName
+        ? { reasoningModelName: request.Request.ReasoningModelName }
+        : {}),
     };
 
     messages.value.push(chatMessage);
@@ -264,7 +300,7 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     // Find and update the existing message
-    const existingMessage = messages.value.find(msg => msg.id === requestId);
+    const existingMessage = messages.value.find((msg) => msg.id === requestId);
     if (existingMessage && !existingMessage.isAnswered) {
       existingMessage.isAnswered = true;
       existingMessage.replyText = replyText || '已回复';
@@ -275,7 +311,9 @@ export const useChatStore = defineStore('chat', () => {
         existingMessage.response = message.AskQuestionResponse;
       }
 
-      console.log(`Updated question ${requestId} with reply from ${existingMessage.repliedByNickname}: ${replyText}`);
+      console.log(
+        `Updated question ${requestId} with reply from ${existingMessage.repliedByNickname}: ${replyText}`,
+      );
     } else if (!existingMessage) {
       console.warn(`Message with request ID ${requestId} not found for reply notification`);
     }
@@ -299,7 +337,7 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     // Find and update the existing message
-    const existingMessage = messages.value.find(msg => msg.id === requestId);
+    const existingMessage = messages.value.find((msg) => msg.id === requestId);
     if (existingMessage && !existingMessage.isAnswered) {
       existingMessage.isAnswered = true;
       existingMessage.replyText = replyText || '已确认';
@@ -310,7 +348,9 @@ export const useChatStore = defineStore('chat', () => {
         existingMessage.response = message.WorkReportResponse;
       }
 
-      console.log(`Updated task ${requestId} with confirmation from ${existingMessage.repliedByNickname}: ${replyText}`);
+      console.log(
+        `Updated task ${requestId} with confirmation from ${existingMessage.repliedByNickname}: ${replyText}`,
+      );
     } else if (!existingMessage) {
       console.warn(`Message with request ID ${requestId} not found for work report notification`);
     }
@@ -331,7 +371,7 @@ export const useChatStore = defineStore('chat', () => {
     console.log(`Request ${requestId} was cancelled: ${reason}`);
 
     // Find and update the existing message
-    const existingMessage = messages.value.find(msg => msg.id === requestId);
+    const existingMessage = messages.value.find((msg) => msg.id === requestId);
     if (existingMessage) {
       existingMessage.isAnswered = true;
       existingMessage.isCancelled = true;
@@ -347,14 +387,14 @@ export const useChatStore = defineStore('chat', () => {
       isFromAgent: false,
       projectDirectory: undefined,
       timeout: undefined,
-      isCancelled: true
+      isCancelled: true,
     };
 
     messages.value.push(notificationMessage);
   }
 
   function replyToQuestion(questionId: string, replyText: string) {
-    const questionMessage = messages.value.find(msg => msg.id === questionId);
+    const questionMessage = messages.value.find((msg) => msg.id === questionId);
     if (!questionMessage || !questionMessage.originalRequest) {
       console.error('Question not found or missing original request');
       return;
@@ -365,19 +405,19 @@ export const useChatStore = defineStore('chat', () => {
     // Create response with text content
     const textContent = create(TextContentSchema, {
       type: 'text',
-      text: replyText
+      text: replyText,
     });
 
     const mcpContent = create(McpResultContentSchema, {
       type: 1, // text type
-      text: textContent
+      text: textContent,
     });
 
     const response = create(AskQuestionResponseSchema, {
       ID: questionId,
       IsError: false,
       Meta: {},
-      contents: [mcpContent]
+      contents: [mcpContent],
     });
 
     // Send reply via WebSocket
@@ -396,7 +436,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function confirmTask(taskId: string, confirmationText: string = 'Task confirmed') {
-    const taskMessage = messages.value.find(msg => msg.id === taskId);
+    const taskMessage = messages.value.find((msg) => msg.id === taskId);
     if (!taskMessage || !taskMessage.originalRequest) {
       console.error('Task not found or missing original request');
       return;
@@ -407,19 +447,19 @@ export const useChatStore = defineStore('chat', () => {
     // Create response with text content
     const textContent = create(TextContentSchema, {
       type: 'text',
-      text: confirmationText
+      text: confirmationText,
     });
 
     const mcpContent = create(McpResultContentSchema, {
       type: 1, // text type
-      text: textContent
+      text: textContent,
     });
 
     const response = create(WorkReportResponseSchema, {
       ID: taskId,
       IsError: false,
       Meta: {},
-      contents: [mcpContent]
+      contents: [mcpContent],
     });
 
     // Send reply via WebSocket
@@ -497,7 +537,7 @@ export const useChatStore = defineStore('chat', () => {
     if (message.GetOnlineUsersResponse) {
       const allUsers = message.GetOnlineUsersResponse.onlineUsers || [];
       // Filter out current user
-      onlineUsers.value = allUsers.filter(user => user.clientId !== currentClientId.value);
+      onlineUsers.value = allUsers.filter((user) => user.clientId !== currentClientId.value);
       console.log('Updated online users:', onlineUsers.value.length);
     }
   }
@@ -543,7 +583,7 @@ export const useChatStore = defineStore('chat', () => {
         receiverClientId: receiverClientId,
         receiverNickname: '',
         content: content,
-        sentAt: BigInt(Math.floor(Date.now() / 1000))
+        sentAt: BigInt(Math.floor(Date.now() / 1000)),
       });
       userProtoChatMessages.push(localMessage);
     }
@@ -569,20 +609,24 @@ export const useChatStore = defineStore('chat', () => {
 
       if (status === 'connected') {
         // Add user to online users list if not already present
-        const existingUserIndex = onlineUsers.value.findIndex(u => u.clientId === user?.clientId);
+        const existingUserIndex = onlineUsers.value.findIndex((u) => u.clientId === user?.clientId);
         if (existingUserIndex === -1 && user && user.clientId !== currentClientId.value) {
           onlineUsers.value.push(user);
           console.log(`✅ User ${user.nickname} (${user.clientId}) added to online users list`);
         } else {
-          console.log(`⚠️ User ${user?.nickname} (${user?.clientId}) already in list or is current user`);
+          console.log(
+            `⚠️ User ${user?.nickname} (${user?.clientId}) already in list or is current user`,
+          );
         }
       } else if (status === 'disconnected') {
         // Remove user from online users list
-        const userIndex = onlineUsers.value.findIndex(u => u.clientId === user?.clientId);
+        const userIndex = onlineUsers.value.findIndex((u) => u.clientId === user?.clientId);
         if (userIndex !== -1) {
           const disconnectedUser = onlineUsers.value[userIndex];
           onlineUsers.value.splice(userIndex, 1);
-          console.log(`✅ User ${disconnectedUser?.nickname} (${disconnectedUser?.clientId}) removed from online users list`);
+          console.log(
+            `✅ User ${disconnectedUser?.nickname} (${disconnectedUser?.clientId}) removed from online users list`,
+          );
 
           // Close chat dialog if it's open for this user
           if (activeChatUser.value === user?.clientId) {
@@ -590,7 +634,9 @@ export const useChatStore = defineStore('chat', () => {
             console.log(`✅ Closed chat dialog for disconnected user ${user?.clientId}`);
           }
         } else {
-          console.log(`⚠️ User ${user?.nickname} (${user?.clientId}) not found in online users list`);
+          console.log(
+            `⚠️ User ${user?.nickname} (${user?.clientId}) not found in online users list`,
+          );
         }
       }
     } else {
@@ -608,7 +654,7 @@ export const useChatStore = defineStore('chat', () => {
   function touchUserActivity(requestId: string, options: { force?: boolean } = {}) {
     if (!requestId) return;
 
-    const message = messages.value.find(msg => msg.id === requestId);
+    const message = messages.value.find((msg) => msg.id === requestId);
     if (!message || message.isAnswered || message.isCancelled) return;
 
     const force = options.force === true;
@@ -629,6 +675,34 @@ export const useChatStore = defineStore('chat', () => {
   /** Drop throttle bookkeeping for requests we no longer wait on. */
   function forgetResetTimeoutFor(requestId: string) {
     lastResetTimeoutSent.delete(requestId);
+  }
+
+  /** 用户点击刷新按钮：让服务器把倒计时重置为当前时间加配置时长。 */
+  function extendRequestTimeout(requestId: string) {
+    if (!requestId) return;
+    const message = messages.value.find((msg) => msg.id === requestId);
+    if (!message || message.isAnswered || message.isCancelled) return;
+    const service = wsService.value;
+    if (!service || !service.isConnected()) return;
+    service.sendResetTimeout(requestId, timeoutExtensionSeconds.value);
+  }
+
+  /** 服务器权威截止时间更新：多端都使用同一个 expiresAt 渲染倒计时。 */
+  function handleRequestTimeoutUpdated(message: WebsocketMessage) {
+    const notification = message.RequestTimeoutUpdatedNotification;
+    if (!notification) return;
+    const existing = messages.value.find((msg) => msg.id === notification.requestId);
+    if (!existing || existing.isAnswered || existing.isCancelled) return;
+    existing.expiresAt = new Date(Number(notification.expiresAt));
+    if (notification.inactivityTimeout > 0) {
+      existing.timeout = notification.inactivityTimeout;
+    }
+  }
+
+  function setTimeoutExtensionSeconds(seconds: number) {
+    const clamped = Math.min(1800, Math.max(30, Math.round(seconds)));
+    timeoutExtensionSeconds.value = clamped;
+    localStorage.setItem('timeout-extension-seconds', String(clamped));
   }
 
   /**
@@ -654,6 +728,7 @@ export const useChatStore = defineStore('chat', () => {
     onlineUsers,
     activeChatUser,
     currentClientId,
+    timeoutExtensionSeconds,
 
     // Computed
     pendingQuestions,
@@ -673,7 +748,9 @@ export const useChatStore = defineStore('chat', () => {
     setActiveChatUser,
     getChatMessages,
     touchUserActivity,
+    extendRequestTimeout,
+    setTimeoutExtensionSeconds,
     forgetResetTimeoutFor,
-    handleResetTimeoutResponse
+    handleResetTimeoutResponse,
   };
 });

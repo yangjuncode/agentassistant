@@ -244,7 +244,7 @@ public  final class AskQuestionRequest extends
    * @param value The timestamp to set.
    */
   private void setTimestamp(long value) {
-    
+
     timestamp_ = value;
   }
   /**
@@ -324,6 +324,44 @@ public  final class AskQuestionRequest extends
     checkByteStringIsUtf8(value);
     sessionId_ = value.toStringUtf8();
 
+  }
+
+  public static final int EXPIRESAT_FIELD_NUMBER = 6;
+  private long expiresAt_;
+  /**
+   * <pre>
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   * </pre>
+   *
+   * <code>int64 ExpiresAt = 6;</code>
+   * @return The expiresAt.
+   */
+  @java.lang.Override
+  public long getExpiresAt() {
+    return expiresAt_;
+  }
+  /**
+   * <pre>
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   * </pre>
+   *
+   * <code>int64 ExpiresAt = 6;</code>
+   * @param value The expiresAt to set.
+   */
+  private void setExpiresAt(long value) {
+
+    expiresAt_ = value;
+  }
+  /**
+   * <pre>
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   * </pre>
+   *
+   * <code>int64 ExpiresAt = 6;</code>
+   */
+  private void clearExpiresAt() {
+
+    expiresAt_ = 0L;
   }
 
   public static code.agentassistant.flutter.flutterclient.proto.AskQuestionRequest parseFrom(
@@ -741,6 +779,46 @@ public  final class AskQuestionRequest extends
       return this;
     }
 
+    /**
+     * <pre>
+     * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+     * </pre>
+     *
+     * <code>int64 ExpiresAt = 6;</code>
+     * @return The expiresAt.
+     */
+    @java.lang.Override
+    public long getExpiresAt() {
+      return instance.getExpiresAt();
+    }
+    /**
+     * <pre>
+     * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+     * </pre>
+     *
+     * <code>int64 ExpiresAt = 6;</code>
+     * @param value The expiresAt to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExpiresAt(long value) {
+      copyOnWrite();
+      instance.setExpiresAt(value);
+      return this;
+    }
+    /**
+     * <pre>
+     * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+     * </pre>
+     *
+     * <code>int64 ExpiresAt = 6;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExpiresAt() {
+      copyOnWrite();
+      instance.clearExpiresAt();
+      return this;
+    }
+
     // @@protoc_insertion_point(builder_scope:agentassistproto.AskQuestionRequest)
   }
   @java.lang.Override
@@ -763,10 +841,11 @@ public  final class AskQuestionRequest extends
             "request_",
             "timestamp_",
             "sessionId_",
+            "expiresAt_",
           };
           java.lang.String info =
-              "\u0000\u0005\u0000\u0001\u0001\u0005\u0005\u0000\u0000\u0000\u0001\u0208\u0002\u0208" +
-              "\u0003\u1009\u0000\u0004\u0002\u0005\u0208";
+              "\u0000\u0006\u0000\u0001\u0001\u0006\u0006\u0000\u0000\u0000\u0001\u0208\u0002\u0208" +
+              "\u0003\u1009\u0000\u0004\u0002\u0005\u0208\u0006\u0002";
           return newMessageInfo(DEFAULT_INSTANCE, info, objects);
       }
       case GET_DEFAULT_INSTANCE: {

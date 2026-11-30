@@ -5,26 +5,18 @@
       <q-card-section class="bg-blue-1">
         <div class="row items-center q-mb-sm">
           <q-icon name="smart_toy" color="blue" class="q-mr-sm" />
-          <span class="text-subtitle2 text-blue-8">AI Agent 提问<template v-if="message.mcpClientName || message.agentName || message.reasoningModelName"> from {{ formatModelInfo(message) }}</template></span>
-          <q-space />
-          <q-chip
-            v-if="message.isAnswered"
-            color="green"
-            text-color="white"
-            size="sm"
-            icon="check"
+          <span class="text-subtitle2 text-blue-8"
+            >AI Agent 提问<template
+              v-if="message.mcpClientName || message.agentName || message.reasoningModelName"
+            >
+              from {{ formatModelInfo(message) }}</template
+            ></span
           >
+          <q-space />
+          <q-chip v-if="message.isAnswered" color="green" text-color="white" size="sm" icon="check">
             已回复
           </q-chip>
-          <q-chip
-            v-else
-            color="orange"
-            text-color="white"
-            size="sm"
-            icon="help"
-          >
-            待回复
-          </q-chip>
+          <q-chip v-else color="orange" text-color="white" size="sm" icon="help"> 待回复 </q-chip>
         </div>
 
         <div class="text-body1 q-mb-sm">{{ message.content }}</div>
@@ -38,6 +30,12 @@
             <q-icon name="schedule" class="q-mr-xs" />
             {{ formatTime(message.timestamp) }}
             <span v-if="message.timeout"> • 超时: {{ message.timeout }}秒</span>
+            <timeout-countdown
+              v-if="!message.isAnswered && !message.isCancelled && message.expiresAt"
+              :expires-at="message.expiresAt"
+              :extension-seconds="chatStore.timeoutExtensionSeconds"
+              @extend="extendTimeout"
+            />
           </div>
         </div>
       </q-card-section>
@@ -97,7 +95,11 @@
           <div class="row items-center q-mb-sm">
             <q-icon name="reply" color="primary" class="q-mr-sm" />
             <span class="text-subtitle2 text-primary">
-              {{ message.repliedByCurrentUser ? '您的回复' : `${message.repliedByNickname || '其他用户'}的回复` }}
+              {{
+                message.repliedByCurrentUser
+                  ? '您的回复'
+                  : `${message.repliedByNickname || '其他用户'}的回复`
+              }}
             </span>
             <q-space />
             <span v-if="message.repliedAt" class="text-caption text-grey-6">
@@ -114,24 +116,18 @@
       <q-card-section class="bg-green-1">
         <div class="row items-center q-mb-sm">
           <q-icon name="task_alt" color="green" class="q-mr-sm" />
-          <span class="text-subtitle2 text-green-8">任务完成<template v-if="message.mcpClientName || message.agentName || message.reasoningModelName"> from {{ formatModelInfo(message) }}</template></span>
-          <q-space />
-          <q-chip
-            v-if="message.isAnswered"
-            color="green"
-            text-color="white"
-            size="sm"
-            icon="check"
+          <span class="text-subtitle2 text-green-8"
+            >任务完成<template
+              v-if="message.mcpClientName || message.agentName || message.reasoningModelName"
+            >
+              from {{ formatModelInfo(message) }}</template
+            ></span
           >
+          <q-space />
+          <q-chip v-if="message.isAnswered" color="green" text-color="white" size="sm" icon="check">
             已确认
           </q-chip>
-          <q-chip
-            v-else
-            color="orange"
-            text-color="white"
-            size="sm"
-            icon="pending"
-          >
+          <q-chip v-else color="orange" text-color="white" size="sm" icon="pending">
             待确认
           </q-chip>
         </div>
@@ -147,6 +143,12 @@
             <q-icon name="schedule" class="q-mr-xs" />
             {{ formatTime(message.timestamp) }}
             <span v-if="message.timeout"> • 超时: {{ message.timeout }}秒</span>
+            <timeout-countdown
+              v-if="!message.isAnswered && !message.isCancelled && message.expiresAt"
+              :expires-at="message.expiresAt"
+              :extension-seconds="chatStore.timeoutExtensionSeconds"
+              @extend="extendTimeout"
+            />
           </div>
         </div>
       </q-card-section>
@@ -187,12 +189,7 @@
             </div>
 
             <!-- Confirm button -->
-            <q-btn
-              color="positive"
-              label="确认完成"
-              icon="check"
-              @click="submitConfirm"
-            />
+            <q-btn color="positive" label="确认完成" icon="check" @click="submitConfirm" />
           </div>
         </div>
       </q-card-section>
@@ -203,7 +200,11 @@
           <div class="row items-center q-mb-sm">
             <q-icon name="check_circle" color="positive" class="q-mr-sm" />
             <span class="text-subtitle2 text-positive">
-              {{ message.repliedByCurrentUser ? '您的确认' : `${message.repliedByNickname || '其他用户'}的确认` }}
+              {{
+                message.repliedByCurrentUser
+                  ? '您的确认'
+                  : `${message.repliedByNickname || '其他用户'}的确认`
+              }}
             </span>
             <q-space />
             <span v-if="message.repliedAt" class="text-caption text-grey-6">
@@ -249,6 +250,7 @@
 import { ref } from 'vue';
 import { useChatStore } from '../../stores/chat';
 import type { ChatMessage } from '../../stores/chat';
+import TimeoutCountdown from './TimeoutCountdown.vue';
 
 interface Props {
   message: ChatMessage;
@@ -284,6 +286,10 @@ function onInputActivity() {
 /** Focus and button clicks: bypass the keystroke throttle (with a small floor). */
 function onForceActivity() {
   touchActivity({ force: true });
+}
+
+function extendTimeout() {
+  chatStore.extendRequestTimeout(props.message.id);
 }
 
 function submitReply() {
@@ -324,7 +330,7 @@ function formatTime(date: Date): string {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit'
+    second: '2-digit',
   });
 }
 

@@ -246,7 +246,7 @@ public  final class PendingMessage extends
    * @param value The createdAt to set.
    */
   private void setCreatedAt(long value) {
-    
+
     createdAt_ = value;
   }
   /**
@@ -284,7 +284,7 @@ public  final class PendingMessage extends
    * @param value The timeout to set.
    */
   private void setTimeout(int value) {
-    
+
     timeout_ = value;
   }
   /**
@@ -297,6 +297,44 @@ public  final class PendingMessage extends
   private void clearTimeout() {
 
     timeout_ = 0;
+  }
+
+  public static final int EXPIRES_AT_FIELD_NUMBER = 6;
+  private long expiresAt_;
+  /**
+   * <pre>
+   * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+   * </pre>
+   *
+   * <code>int64 expires_at = 6;</code>
+   * @return The expiresAt.
+   */
+  @java.lang.Override
+  public long getExpiresAt() {
+    return expiresAt_;
+  }
+  /**
+   * <pre>
+   * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+   * </pre>
+   *
+   * <code>int64 expires_at = 6;</code>
+   * @param value The expiresAt to set.
+   */
+  private void setExpiresAt(long value) {
+
+    expiresAt_ = value;
+  }
+  /**
+   * <pre>
+   * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+   * </pre>
+   *
+   * <code>int64 expires_at = 6;</code>
+   */
+  private void clearExpiresAt() {
+
+    expiresAt_ = 0L;
   }
 
   public static code.agentassistant.flutter.flutterclient.proto.PendingMessage parseFrom(
@@ -691,6 +729,46 @@ public  final class PendingMessage extends
       return this;
     }
 
+    /**
+     * <pre>
+     * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+     * </pre>
+     *
+     * <code>int64 expires_at = 6;</code>
+     * @return The expiresAt.
+     */
+    @java.lang.Override
+    public long getExpiresAt() {
+      return instance.getExpiresAt();
+    }
+    /**
+     * <pre>
+     * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+     * </pre>
+     *
+     * <code>int64 expires_at = 6;</code>
+     * @param value The expiresAt to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExpiresAt(long value) {
+      copyOnWrite();
+      instance.setExpiresAt(value);
+      return this;
+    }
+    /**
+     * <pre>
+     * 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+     * </pre>
+     *
+     * <code>int64 expires_at = 6;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExpiresAt() {
+      copyOnWrite();
+      instance.clearExpiresAt();
+      return this;
+    }
+
     // @@protoc_insertion_point(builder_scope:agentassistproto.PendingMessage)
   }
   @java.lang.Override
@@ -713,10 +791,11 @@ public  final class PendingMessage extends
             "workReportRequest_",
             "createdAt_",
             "timeout_",
+            "expiresAt_",
           };
           java.lang.String info =
-              "\u0000\u0005\u0000\u0001\u0001\u0005\u0005\u0000\u0000\u0000\u0001\u0208\u0002\u1009" +
-              "\u0000\u0003\u1009\u0001\u0004\u0002\u0005\u0004";
+              "\u0000\u0006\u0000\u0001\u0001\u0006\u0006\u0000\u0000\u0000\u0001\u0208\u0002\u1009" +
+              "\u0000\u0003\u1009\u0001\u0004\u0002\u0005\u0004\u0006\u0002";
           return newMessageInfo(DEFAULT_INSTANCE, info, objects);
       }
       case GET_DEFAULT_INSTANCE: {

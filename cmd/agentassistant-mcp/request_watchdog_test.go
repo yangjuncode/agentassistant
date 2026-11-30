@@ -72,6 +72,48 @@ func TestCallWithWatchdog_KeepsWaitingWhilePending(t *testing.T) {
 	}
 }
 
+// Regression coverage for the countdown refresh flow: even after the nominal
+// input timeout would have elapsed, the MCP side must keep waiting while the
+// server still reports the request pending (because a manual extension moved
+// the authoritative expiry). Only the server may end the wait.
+func TestCallWithWatchdog_NoEarlyReturnAfterOriginalInputTimeout(t *testing.T) {
+	watchdogTestVars(t, 10*time.Millisecond, time.Second, 3, time.Second)
+
+	setMockClient(t, &mockAgentAssistClient{
+		getRequestStatusFunc: func(_ context.Context, req *connect.Request[agentassistproto.RequestStatusRequest]) (*connect.Response[agentassistproto.RequestStatusResponse], error) {
+			return connect.NewResponse(&agentassistproto.RequestStatusResponse{
+				RequestId: req.Msg.RequestId,
+				Pending:   true,
+			}), nil
+		},
+	})
+
+	const originalInputTimeoutWindow = 30 * time.Millisecond
+	start := time.Now()
+	resp, err := callWithWatchdog(context.Background(), "req-extended",
+		func(ctx context.Context) (*connect.Response[agentassistproto.AskQuestionResponse], error) {
+			select {
+			case <-time.After(3 * originalInputTimeoutWindow):
+				return connect.NewResponse(&agentassistproto.AskQuestionResponse{
+					ID:      "req-extended",
+					IsError: false,
+				}), nil
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		})
+
+	if err != nil {
+		t.Fatalf("manual extension must not be cut off by the original input timeout: %v", err)
+	}
+	if resp.Msg.ID != "req-extended" {
+		t.Fatalf("unexpected response: %+v", resp.Msg)
+	}
+	if elapsed := time.Since(start); elapsed < 3*originalInputTimeoutWindow {
+		t.Fatalf("returned before the simulated extended wait finished: %v", elapsed)
+	}
+}
+
 // When the server forgets the request but the RPC yields nothing, the watchdog
 // must stop waiting instead of hanging.
 func TestCallWithWatchdog_StopsWhenRequestGone(t *testing.T) {

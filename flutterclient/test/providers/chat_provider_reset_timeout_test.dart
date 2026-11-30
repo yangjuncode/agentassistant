@@ -11,14 +11,17 @@ import 'package:agentassistant/services/ws_transport.dart';
 /// Transport double that records the ResetTimeout frames it is asked to send.
 class RecordingTransport extends WsTransport {
   final List<String> resetRequests = [];
+  final List<int?> resetExtensions = [];
   bool connected = true;
 
   @override
   bool get isConnected => connected;
 
   @override
-  Future<void> sendResetTimeout(String requestId) async {
+  Future<void> sendResetTimeout(String requestId,
+      {int? extendBySeconds}) async {
     resetRequests.add(requestId);
+    resetExtensions.add(extendBySeconds);
   }
 
   @override
@@ -204,5 +207,33 @@ void main() {
 
     provider.clearMessages();
     expect(provider.resetTimeoutThrottleEntryCount, 0);
+  });
+
+  test('extendRequestTimeout sends configured manual extension', () async {
+    final provider = ChatProvider();
+    final transport = RecordingTransport();
+    provider.registerTransportForTesting('s1', transport);
+    final message = makeQuestion('s1', 'req-extend');
+
+    await provider.setTimeoutExtensionSeconds(240);
+    provider.extendRequestTimeout(message);
+    await Future.delayed(Duration.zero);
+
+    expect(transport.resetRequests, ['req-extend']);
+    expect(transport.resetExtensions, [240]);
+  });
+
+  test('extendRequestTimeout does nothing for non-pending message', () async {
+    final provider = ChatProvider();
+    final transport = RecordingTransport();
+    provider.registerTransportForTesting('s1', transport);
+    final message =
+        makeQuestion('s1', 'req-done').copyWith(status: MessageStatus.replied);
+
+    provider.extendRequestTimeout(message);
+    await Future.delayed(Duration.zero);
+
+    expect(transport.resetRequests, isEmpty);
+    expect(transport.resetExtensions, isEmpty);
   });
 }

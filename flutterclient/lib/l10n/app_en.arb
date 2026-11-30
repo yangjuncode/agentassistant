@@ -382,5 +382,47 @@
   "batteryOptimizationOn": "Battery optimization is on; the system may kill background connection",
   "batteryOptimizationOff": "Battery optimization ignored",
   "openAppSettings": "App system settings",
-  "openAppSettingsDesc": "Enable autostart / background permission (required on some devices)"
+  "openAppSettingsDesc": "Enable autostart / background permission (required on some devices)",
+  "timeoutExtensionSecondsTitle": "Timeout extension",
+  "timeoutExtensionSecondsDesc": "After tapping refresh, the countdown resets to {duration}",
+  "@timeoutExtensionSecondsDesc": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSeconds": "{seconds} sec",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCancelIn": "Auto-cancel in {time}",
+  "@autoCancelIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "extendTimeout": "Extend wait",
+  "extendTimeoutTooltip": "Keep active: reset countdown to {duration}",
+  "@extendTimeoutTooltip": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -518,7 +518,13 @@ WebsocketMessage {
   消息，服务器把该请求的非活动计时器重新计满一个完整 timeout
 - 成功重置是静默的；只有请求已不再挂起（已回复/已取消/已过期）或 token 不匹配时，
   服务器才回 `ResetTimeoutResponse { Success: false }`
-- 除非活动超时外，服务器还有绝对生存期上限（2 小时）：即使客户端持续上报活动，
+- 服务器是倒计时的唯一权威：初始广播和待处理消息列表携带 `expires_at`，活动重置或
+  手动续期后还会向同一 token 的客户端广播 `RequestTimeoutUpdated`
+- 用户可点击倒计时旁的刷新按钮手动续期。此时客户端在 `ResetTimeoutRequest` 中携带
+  `extend_by_seconds`（默认 180 秒，可在客户端设置中修改），服务器把截止时间重置为
+  当前时间加该秒数，因此可以超过 MCP 原始传入的较短 timeout；agentassistant-mcp 不会把
+  输入的 timeout 当作本地 RPC 截止时间，只要服务器仍认为请求 pending，工具调用就继续等待
+- 除非活动超时外，服务器还有绝对生存期上限（2 小时）：即使客户端持续上报活动或手动续期，
   请求也不会被永久延长
 - 超时/取消后服务器会自动清理待处理的请求，并广播 `RequestCancelled`
 - MCP 侧不再自建超时，而是每分钟用 `GetRequestStatus` 轮询一次，确认请求仍在挂起，

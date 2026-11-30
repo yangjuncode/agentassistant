@@ -12,6 +12,7 @@ import '../providers/chat_provider.dart';
 import 'content_display.dart';
 import 'inline_reply_widget.dart';
 import 'ask_question_widget.dart';
+import 'timeout_countdown.dart';
 
 /// Message bubble widget for displaying chat messages
 class MessageBubble extends StatelessWidget {
@@ -122,6 +123,11 @@ class MessageBubble extends StatelessWidget {
               Row(
                 children: [
                   _buildStatusChip(context),
+                  if (message.status == MessageStatus.pending &&
+                      message.expiresAt != null) ...[
+                    const SizedBox(width: 4),
+                    RequestTimeoutCountdown(message: message),
+                  ],
                   const SizedBox(width: 4),
                   // Cancellation reason, e.g. "initiator disconnected"
                   if (message.status == MessageStatus.cancelled &&
@@ -130,10 +136,9 @@ class MessageBubble extends StatelessWidget {
                       child: Text(
                         _cancelReasonText(context)!,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Colors.orange,
-                                ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.orange,
+                            ),
                       ),
                     ),
                     const SizedBox(width: 4),

@@ -29,4 +29,16 @@ public interface ResetTimeoutRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getRequestIdBytes();
+
+  /**
+   * <pre>
+   * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+   * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+   * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+   * </pre>
+   *
+   * <code>int32 extend_by_seconds = 2;</code>
+   * @return The extendBySeconds.
+   */
+  int getExtendBySeconds();
 }

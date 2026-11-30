@@ -98,4 +98,14 @@ public interface WorkReportRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSessionIdBytes();
+
+  /**
+   * <pre>
+   * 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+   * </pre>
+   *
+   * <code>int64 ExpiresAt = 6;</code>
+   * @return The expiresAt.
+   */
+  long getExpiresAt();
 }

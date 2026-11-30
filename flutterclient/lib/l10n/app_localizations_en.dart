@@ -687,4 +687,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAppSettingsDesc => 'Enable autostart / background permission (required on some devices)';
+
+  @override
+  String get timeoutExtensionSecondsTitle => 'Timeout extension';
+
+  @override
+  String timeoutExtensionSecondsDesc(String duration) {
+    return 'After tapping refresh, the countdown resets to $duration';
+  }
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds sec';
+  }
+
+  @override
+  String autoCancelIn(String time) {
+    return 'Auto-cancel in $time';
+  }
+
+  @override
+  String get extendTimeout => 'Extend wait';
+
+  @override
+  String extendTimeoutTooltip(String duration) {
+    return 'Keep active: reset countdown to $duration';
+  }
 }

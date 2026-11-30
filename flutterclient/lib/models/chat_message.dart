@@ -29,6 +29,9 @@ class ChatMessage {
   // Cancellation details set when status becomes cancelled
   final String? cancelReason;
   final String? cancelReasonCode;
+  // 服务器权威倒计时：原始无活动 timeout 与当前自动取消时间
+  final int? timeoutSeconds;
+  final DateTime? expiresAt;
 
   ChatMessage({
     String? id,
@@ -54,6 +57,8 @@ class ChatMessage {
     this.rawQuestions,
     this.cancelReason,
     this.cancelReasonCode,
+    this.timeoutSeconds,
+    this.expiresAt,
   })  : id = id ?? const Uuid().v4(),
         timestamp = timestamp ?? DateTime.now();
 
@@ -63,14 +68,22 @@ class ChatMessage {
     String? serverId,
     String? serverName,
   }) {
+    final timestamp = request.timestamp > Int64(0)
+        ? DateTime.fromMillisecondsSinceEpoch(request.timestamp.toInt())
+        : DateTime.now();
+    final timeoutSeconds =
+        request.request.timeout > 0 ? request.request.timeout : null;
+    final expiresAt = request.expiresAt > Int64(0)
+        ? DateTime.fromMillisecondsSinceEpoch(request.expiresAt.toInt())
+        : timeoutSeconds != null
+            ? timestamp.add(Duration(seconds: timeoutSeconds))
+            : null;
     return ChatMessage(
       requestId: request.iD,
       serverId: serverId,
       serverName: serverName,
       type: MessageType.question,
-      timestamp: request.timestamp > Int64(0)
-          ? DateTime.fromMillisecondsSinceEpoch(request.timestamp.toInt())
-          : DateTime.now(),
+      timestamp: timestamp,
       question: request.request.questions.isNotEmpty
           ? _formatQuestionsToMarkdown(request.request.questions)
           : request.request.question,
@@ -87,6 +100,8 @@ class ChatMessage {
       reasoningModelName: request.request.reasoningModelName.isNotEmpty
           ? request.request.reasoningModelName
           : null,
+      timeoutSeconds: timeoutSeconds,
+      expiresAt: expiresAt,
     );
   }
 
@@ -119,14 +134,22 @@ class ChatMessage {
     String? serverId,
     String? serverName,
   }) {
+    final timestamp = request.timestamp > Int64(0)
+        ? DateTime.fromMillisecondsSinceEpoch(request.timestamp.toInt())
+        : DateTime.now();
+    final timeoutSeconds =
+        request.request.timeout > 0 ? request.request.timeout : null;
+    final expiresAt = request.expiresAt > Int64(0)
+        ? DateTime.fromMillisecondsSinceEpoch(request.expiresAt.toInt())
+        : timeoutSeconds != null
+            ? timestamp.add(Duration(seconds: timeoutSeconds))
+            : null;
     return ChatMessage(
       requestId: request.iD,
       serverId: serverId,
       serverName: serverName,
       type: MessageType.task,
-      timestamp: request.timestamp > Int64(0)
-          ? DateTime.fromMillisecondsSinceEpoch(request.timestamp.toInt())
-          : DateTime.now(),
+      timestamp: timestamp,
       summary: request.request.summary,
       projectDirectory: request.request.projectDirectory,
       mcpClientName: request.request.mcpClientName.isNotEmpty
@@ -138,6 +161,8 @@ class ChatMessage {
       reasoningModelName: request.request.reasoningModelName.isNotEmpty
           ? request.request.reasoningModelName
           : null,
+      timeoutSeconds: timeoutSeconds,
+      expiresAt: expiresAt,
     );
   }
 
@@ -168,6 +193,8 @@ class ChatMessage {
     String? serverName,
     String? cancelReason,
     String? cancelReasonCode,
+    int? timeoutSeconds,
+    DateTime? expiresAt,
   }) {
     return ChatMessage(
       id: id,
@@ -193,6 +220,8 @@ class ChatMessage {
       reasoningModelName: reasoningModelName,
       cancelReason: cancelReason ?? this.cancelReason,
       cancelReasonCode: cancelReasonCode ?? this.cancelReasonCode,
+      timeoutSeconds: timeoutSeconds ?? this.timeoutSeconds,
+      expiresAt: expiresAt ?? this.expiresAt,
     );
   }
 
@@ -222,6 +251,8 @@ class ChatMessage {
       'reasoningModelName': reasoningModelName,
       'cancelReason': cancelReason,
       'cancelReasonCode': cancelReasonCode,
+      'timeoutSeconds': timeoutSeconds,
+      'expiresAt': expiresAt?.toIso8601String(),
     };
   }
 
@@ -258,6 +289,10 @@ class ChatMessage {
       reasoningModelName: json['reasoningModelName'],
       cancelReason: json['cancelReason'],
       cancelReasonCode: json['cancelReasonCode'],
+      timeoutSeconds: json['timeoutSeconds'],
+      expiresAt: json['expiresAt'] != null
+          ? DateTime.tryParse(json['expiresAt'])
+          : null,
     );
   }
 

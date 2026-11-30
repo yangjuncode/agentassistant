@@ -7,9 +7,8 @@ package code.agentassistant.flutter.flutterclient.proto;
 
 /**
  * <pre>
- * ResetTimeoutRequest represents a request from a client to reset the
- * inactivity timeout of a pending request because the user is actively
- * typing/editing, so the server should not expire the request while they work.
+ * ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+ * or an explicit manual extension requested through the countdown refresh button.
  *
  * Semantics: the inactivity timer is restarted with the FULL timeout of the
  * request (not the remaining one), i.e. the pending request gets another
@@ -94,6 +93,50 @@ public  final class ResetTimeoutRequest extends
     checkByteStringIsUtf8(value);
     requestId_ = value.toStringUtf8();
 
+  }
+
+  public static final int EXTEND_BY_SECONDS_FIELD_NUMBER = 2;
+  private int extendBySeconds_;
+  /**
+   * <pre>
+   * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+   * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+   * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+   * </pre>
+   *
+   * <code>int32 extend_by_seconds = 2;</code>
+   * @return The extendBySeconds.
+   */
+  @java.lang.Override
+  public int getExtendBySeconds() {
+    return extendBySeconds_;
+  }
+  /**
+   * <pre>
+   * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+   * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+   * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+   * </pre>
+   *
+   * <code>int32 extend_by_seconds = 2;</code>
+   * @param value The extendBySeconds to set.
+   */
+  private void setExtendBySeconds(int value) {
+
+    extendBySeconds_ = value;
+  }
+  /**
+   * <pre>
+   * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+   * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+   * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+   * </pre>
+   *
+   * <code>int32 extend_by_seconds = 2;</code>
+   */
+  private void clearExtendBySeconds() {
+
+    extendBySeconds_ = 0;
   }
 
   public static code.agentassistant.flutter.flutterclient.proto.ResetTimeoutRequest parseFrom(
@@ -181,9 +224,8 @@ public  final class ResetTimeoutRequest extends
 
   /**
    * <pre>
-   * ResetTimeoutRequest represents a request from a client to reset the
-   * inactivity timeout of a pending request because the user is actively
-   * typing/editing, so the server should not expire the request while they work.
+   * ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+   * or an explicit manual extension requested through the countdown refresh button.
    *
    * Semantics: the inactivity timer is restarted with the FULL timeout of the
    * request (not the remaining one), i.e. the pending request gets another
@@ -274,6 +316,52 @@ public  final class ResetTimeoutRequest extends
       return this;
     }
 
+    /**
+     * <pre>
+     * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+     * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+     * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+     * </pre>
+     *
+     * <code>int32 extend_by_seconds = 2;</code>
+     * @return The extendBySeconds.
+     */
+    @java.lang.Override
+    public int getExtendBySeconds() {
+      return instance.getExtendBySeconds();
+    }
+    /**
+     * <pre>
+     * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+     * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+     * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+     * </pre>
+     *
+     * <code>int32 extend_by_seconds = 2;</code>
+     * @param value The extendBySeconds to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExtendBySeconds(int value) {
+      copyOnWrite();
+      instance.setExtendBySeconds(value);
+      return this;
+    }
+    /**
+     * <pre>
+     * 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+     * 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+     * 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+     * </pre>
+     *
+     * <code>int32 extend_by_seconds = 2;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExtendBySeconds() {
+      copyOnWrite();
+      instance.clearExtendBySeconds();
+      return this;
+    }
+
     // @@protoc_insertion_point(builder_scope:agentassistproto.ResetTimeoutRequest)
   }
   @java.lang.Override
@@ -291,9 +379,11 @@ public  final class ResetTimeoutRequest extends
       case BUILD_MESSAGE_INFO: {
           java.lang.Object[] objects = new java.lang.Object[] {
             "requestId_",
+            "extendBySeconds_",
           };
           java.lang.String info =
-              "\u0000\u0001\u0000\u0000\u0001\u0001\u0001\u0000\u0000\u0000\u0001\u0208";
+              "\u0000\u0002\u0000\u0000\u0001\u0002\u0002\u0000\u0000\u0000\u0001\u0208\u0002\u0004" +
+              "";
           return newMessageInfo(DEFAULT_INSTANCE, info, objects);
       }
       case GET_DEFAULT_INSTANCE: {

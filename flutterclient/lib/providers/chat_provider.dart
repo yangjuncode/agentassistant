@@ -185,6 +185,7 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool _appResumed = true;
   Timer? _inputFocusDebounceTimer;
   int _chatAutoSendInterval = AppConfig.defaultChatAutoSendInterval;
+  int _timeoutExtensionSeconds = AppConfig.defaultTimeoutExtensionSeconds;
   bool _hasShownForwardDependencyWarningOnStartup = false;
 
   String? _nickname;
@@ -267,6 +268,7 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get isInputFocused => _isInputFocused;
   int get chatAutoSendInterval => _chatAutoSendInterval;
+  int get timeoutExtensionSeconds => _timeoutExtensionSeconds;
   String? get nickname => _nickname;
   String get suffixText => _suffixText;
   bool get suffixTextEnabled => _suffixTextEnabled;
@@ -923,6 +925,28 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
     }));
   }
 
+  /// 用户点击刷新按钮，请求服务器把倒计时重置为当前时间加配置时长。
+  /// 服务器会广播权威 expires_at；这里不本地乐观修改，避免与服务器绝对
+  /// 生存期上限或其他客户端活动产生偏差。
+  void extendRequestTimeout(ChatMessage message) {
+    if (message.status != MessageStatus.pending) return;
+
+    final serverId = message.serverId;
+    if (serverId == null || serverId.isEmpty) return;
+
+    final transport = _services[serverId];
+    if (transport == null || !transport.isConnected) return;
+
+    unawaited(transport
+        .sendResetTimeout(
+      message.requestId,
+      extendBySeconds: _timeoutExtensionSeconds,
+    )
+        .catchError((err) {
+      _logger.w('Failed to extend timeout for ${message.requestId}: $err');
+    }));
+  }
+
   /// 丢弃该服务器名下已没有对应消息对象的草稿
   /// （重启/离线期间请求被取消等场景，防止脏草稿累积）
   void _pruneDraftsForServer(String serverId) {
@@ -1305,6 +1329,9 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
         // Successful resets are silent, so this path stays quiet by design;
         // it is handled explicitly to avoid an "unknown command" warning.
         _handleResetTimeoutResponse(message, serverId: serverId);
+        break;
+      case WebSocketCommands.requestTimeoutUpdated:
+        _handleRequestTimeoutUpdated(message, serverId: serverId);
         break;
       default:
         _logger.w('Unknown message command: ${message.cmd}');
@@ -1721,6 +1748,15 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       if (chatMessage != null) {
+        // pendingMessage.expiresAt 是服务器当前的权威截止时间；嵌套的原始
+        // Ask/WorkReport 请求里只有创建时的初始 expiresAt，可能被后续续期超越。
+        if (pendingMessage.expiresAt.toInt() > 0) {
+          chatMessage = chatMessage.copyWith(
+            expiresAt: DateTime.fromMillisecondsSinceEpoch(
+              pendingMessage.expiresAt.toInt(),
+            ),
+          );
+        }
         // Only add if not already present
         final key = '${chatMessage.serverId ?? ""}|${chatMessage.requestId}';
         if (!existingKeys.contains(key)) {
@@ -1731,9 +1767,30 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
             'Added pending message: ${chatMessage.id} (${chatMessage.type})',
           );
         } else {
-          _logger.d(
-            'Skipped existing pending message: ${chatMessage.requestId}',
+          // 已存在的消息也要吸收权威 expiresAt：客户端离线期间可能错过
+          // RequestTimeoutUpdated 广播，重连后的 pending 列表是补偿入口。
+          final existingIndex = _messages.indexWhere(
+            (m) => '${m.serverId ?? ""}|${m.requestId}' == key,
           );
+          if (existingIndex != -1) {
+            final current = _messages[existingIndex];
+            if (current.status == MessageStatus.pending &&
+                (current.expiresAt != chatMessage.expiresAt ||
+                    current.timeoutSeconds != chatMessage.timeoutSeconds)) {
+              _messages[existingIndex] = current.copyWith(
+                expiresAt: chatMessage.expiresAt ?? current.expiresAt,
+                timeoutSeconds:
+                    chatMessage.timeoutSeconds ?? current.timeoutSeconds,
+              );
+              _logger.d(
+                'Updated authoritative expiry for pending message: ${chatMessage.requestId}',
+              );
+            }
+          } else {
+            _logger.d(
+              'Skipped existing pending message: ${chatMessage.requestId}',
+            );
+          }
         }
       } else {
         _logger.w(
@@ -2402,6 +2459,70 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  @visibleForTesting
+  void handleGetPendingMessagesResponseForTesting(
+    pb.WebsocketMessage message, {
+    required String serverId,
+    required String serverName,
+  }) {
+    _handleGetPendingMessagesResponse(
+      message,
+      serverId: serverId,
+      serverName: serverName,
+    );
+  }
+
+  @visibleForTesting
+  void handleRequestTimeoutUpdatedForTesting(
+    pb.WebsocketMessage message, {
+    required String serverId,
+  }) {
+    _handleRequestTimeoutUpdated(message, serverId: serverId);
+  }
+
+  /// Handle the server-authoritative timeout update broadcast. 同一 token 的
+  /// 任意客户端续期或输入活动都会触发该通知，因此这里只更新 expiresAt，具体
+  /// 倒计时由 UI 每秒自行渲染。
+  void _handleRequestTimeoutUpdated(
+    pb.WebsocketMessage message, {
+    required String serverId,
+  }) {
+    if (!message.hasRequestTimeoutUpdatedNotification()) {
+      _logger.w('RequestTimeoutUpdated missing notification data');
+      return;
+    }
+
+    final notification = message.requestTimeoutUpdatedNotification;
+    final index = _messages.indexWhere(
+      (m) => m.requestId == notification.requestId && m.serverId == serverId,
+    );
+    if (index == -1) {
+      _logger.d(
+        'Timeout update for unknown request ${notification.requestId} from $serverId',
+      );
+      return;
+    }
+
+    final current = _messages[index];
+    if (current.status != MessageStatus.pending) return;
+
+    final expiresAt = DateTime.fromMillisecondsSinceEpoch(
+      notification.expiresAt.toInt(),
+    );
+    if (current.expiresAt?.millisecondsSinceEpoch ==
+        expiresAt.millisecondsSinceEpoch) {
+      return;
+    }
+
+    _messages[index] = current.copyWith(
+      expiresAt: expiresAt,
+      timeoutSeconds: notification.inactivityTimeout > 0
+          ? notification.inactivityTimeout
+          : current.timeoutSeconds,
+    );
+    notifyListeners();
+  }
+
   /// Handle a ResetTimeoutResponse, which the server sends only when a reset
   /// had no effect: the request is no longer pending on the server side
   /// (already answered, cancelled or expired). Successful resets are silent.
@@ -2817,6 +2938,16 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
       _chatAutoSendInterval =
           prefs.getInt(AppConfig.chatAutoSendIntervalStorageKey) ??
               AppConfig.defaultChatAutoSendInterval;
+      _timeoutExtensionSeconds = prefs.getInt(
+            AppConfig.timeoutExtensionSecondsStorageKey,
+          ) ??
+          AppConfig.defaultTimeoutExtensionSeconds;
+      _timeoutExtensionSeconds = _timeoutExtensionSeconds
+          .clamp(
+            AppConfig.minTimeoutExtensionSeconds,
+            AppConfig.maxTimeoutExtensionSeconds,
+          )
+          .toInt();
       _useInteractiveAskQuestion =
           prefs.getBool('use_interactive_ask_question') ?? true;
       _suffixTextEnabled =
@@ -2839,6 +2970,27 @@ class ChatProvider extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
     } catch (error) {
       _logger.e('Failed to save chat auto send interval: $error');
+    }
+  }
+
+  /// 设置刷新按钮每次使用的续期时长（秒）。
+  Future<void> setTimeoutExtensionSeconds(int seconds) async {
+    final clamped = seconds
+        .clamp(
+          AppConfig.minTimeoutExtensionSeconds,
+          AppConfig.maxTimeoutExtensionSeconds,
+        )
+        .toInt();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(
+        AppConfig.timeoutExtensionSecondsStorageKey,
+        clamped,
+      );
+      _timeoutExtensionSeconds = clamped;
+      notifyListeners();
+    } catch (error) {
+      _logger.e('Failed to save timeout extension seconds: $error');
     }
   }
 

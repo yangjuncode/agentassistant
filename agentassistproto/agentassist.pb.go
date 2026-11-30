@@ -69,7 +69,7 @@ func (x ForwardTarget_Mode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ForwardTarget_Mode.Descriptor instead.
 func (ForwardTarget_Mode) EnumDescriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{33, 0}
+	return file_agentassist_proto_rawDescGZIP(), []int{34, 0}
 }
 
 // TextContent represents text provided to or from an LLM.
@@ -685,7 +685,9 @@ type AskQuestionRequest struct {
 	// timestamp (UTC)
 	Timestamp int64 `protobuf:"varint,4,opt,name=Timestamp,proto3" json:"Timestamp,omitempty"`
 	// initiator (mcp process) session id, used for liveness tracking
-	SessionId     string `protobuf:"bytes,5,opt,name=SessionId,proto3" json:"SessionId,omitempty"`
+	SessionId string `protobuf:"bytes,5,opt,name=SessionId,proto3" json:"SessionId,omitempty"`
+	// 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+	ExpiresAt     int64 `protobuf:"varint,6,opt,name=ExpiresAt,proto3" json:"ExpiresAt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -753,6 +755,13 @@ func (x *AskQuestionRequest) GetSessionId() string {
 		return x.SessionId
 	}
 	return ""
+}
+
+func (x *AskQuestionRequest) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
 }
 
 type AskQuestionResponse struct {
@@ -830,7 +839,7 @@ type McpWorkReportRequest struct {
 	ProjectDirectory string `protobuf:"bytes,1,opt,name=ProjectDirectory,proto3" json:"ProjectDirectory,omitempty"`
 	// ai agent's work report summary
 	Summary string `protobuf:"bytes,2,opt,name=Summary,proto3" json:"Summary,omitempty"`
-	// inactivity timeout in seconds, default is 600s. The timer restarts
+	// inactivity timeout in seconds, default is 300s. The timer restarts
 	// whenever the user is active on this request (see ResetTimeoutRequest).
 	Timeout int32 `protobuf:"varint,3,opt,name=Timeout,proto3" json:"Timeout,omitempty"`
 	// the AI agent/client name that is calling this tool (e.g., Antigravity,
@@ -928,7 +937,9 @@ type WorkReportRequest struct {
 	// timestamp (UTC)
 	Timestamp int64 `protobuf:"varint,4,opt,name=Timestamp,proto3" json:"Timestamp,omitempty"`
 	// initiator (mcp process) session id, used for liveness tracking
-	SessionId     string `protobuf:"bytes,5,opt,name=SessionId,proto3" json:"SessionId,omitempty"`
+	SessionId string `protobuf:"bytes,5,opt,name=SessionId,proto3" json:"SessionId,omitempty"`
+	// 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+	ExpiresAt     int64 `protobuf:"varint,6,opt,name=ExpiresAt,proto3" json:"ExpiresAt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -996,6 +1007,13 @@ func (x *WorkReportRequest) GetSessionId() string {
 		return x.SessionId
 	}
 	return ""
+}
+
+func (x *WorkReportRequest) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
 }
 
 type WorkReportResponse struct {
@@ -1404,7 +1422,9 @@ type PendingMessage struct {
 	// timestamp when the message was created
 	CreatedAt int64 `protobuf:"varint,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// inactivity timeout in seconds
-	Timeout       int32 `protobuf:"varint,5,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	Timeout int32 `protobuf:"varint,5,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	// 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+	ExpiresAt     int64 `protobuf:"varint,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1470,6 +1490,13 @@ func (x *PendingMessage) GetCreatedAt() int64 {
 func (x *PendingMessage) GetTimeout() int32 {
 	if x != nil {
 		return x.Timeout
+	}
+	return 0
+}
+
+func (x *PendingMessage) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
 	}
 	return 0
 }
@@ -1715,9 +1742,8 @@ func (x *McpHeartbeatResponse) GetSuccess() bool {
 	return false
 }
 
-// ResetTimeoutRequest represents a request from a client to reset the
-// inactivity timeout of a pending request because the user is actively
-// typing/editing, so the server should not expire the request while they work.
+// ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+// or an explicit manual extension requested through the countdown refresh button.
 //
 // Semantics: the inactivity timer is restarted with the FULL timeout of the
 // request (not the remaining one), i.e. the pending request gets another
@@ -1727,9 +1753,13 @@ func (x *McpHeartbeatResponse) GetSuccess() bool {
 type ResetTimeoutRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// request id whose inactivity timeout should be restarted
-	RequestId     string `protobuf:"bytes,1,opt,name=RequestId,proto3" json:"RequestId,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RequestId string `protobuf:"bytes,1,opt,name=RequestId,proto3" json:"RequestId,omitempty"`
+	// 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+	// 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+	// 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+	ExtendBySeconds int32 `protobuf:"varint,2,opt,name=extend_by_seconds,json=extendBySeconds,proto3" json:"extend_by_seconds,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ResetTimeoutRequest) Reset() {
@@ -1767,6 +1797,13 @@ func (x *ResetTimeoutRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+func (x *ResetTimeoutRequest) GetExtendBySeconds() int32 {
+	if x != nil {
+		return x.ExtendBySeconds
+	}
+	return 0
 }
 
 // ResetTimeoutResponse reports a failed reset attempt. The server only sends
@@ -1827,6 +1864,108 @@ func (x *ResetTimeoutResponse) GetSuccess() bool {
 	return false
 }
 
+// RequestTimeoutUpdatedNotification 表示某个待处理请求的权威自动取消时间
+// 已发生变化。服务器会向同一 token 的所有客户端广播该通知，让倒计时在多端
+// 保持一致。
+type RequestTimeoutUpdatedNotification struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 请求 id
+	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// 消息类型："AskQuestion" 或 "WorkReport"
+	MessageType string `protobuf:"bytes,2,opt,name=message_type,json=messageType,proto3" json:"message_type,omitempty"`
+	// 当前权威自动取消时间（UTC 毫秒时间戳）
+	ExpiresAt int64 `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// 绝对生存期截止时间（UTC 毫秒时间戳），续期不能超过该时间
+	AbsoluteExpiresAt int64 `protobuf:"varint,4,opt,name=absolute_expires_at,json=absoluteExpiresAt,proto3" json:"absolute_expires_at,omitempty"`
+	// 请求原始无活动 timeout（秒）
+	InactivityTimeout int32 `protobuf:"varint,5,opt,name=inactivity_timeout,json=inactivityTimeout,proto3" json:"inactivity_timeout,omitempty"`
+	// 本次手动续期秒数；普通活动重置为 0
+	LastExtensionSeconds int32 `protobuf:"varint,6,opt,name=last_extension_seconds,json=lastExtensionSeconds,proto3" json:"last_extension_seconds,omitempty"`
+	// 是否由刷新按钮触发的手动续期
+	ManualExtension bool `protobuf:"varint,7,opt,name=manual_extension,json=manualExtension,proto3" json:"manual_extension,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RequestTimeoutUpdatedNotification) Reset() {
+	*x = RequestTimeoutUpdatedNotification{}
+	mi := &file_agentassist_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestTimeoutUpdatedNotification) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestTimeoutUpdatedNotification) ProtoMessage() {}
+
+func (x *RequestTimeoutUpdatedNotification) ProtoReflect() protoreflect.Message {
+	mi := &file_agentassist_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestTimeoutUpdatedNotification.ProtoReflect.Descriptor instead.
+func (*RequestTimeoutUpdatedNotification) Descriptor() ([]byte, []int) {
+	return file_agentassist_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetMessageType() string {
+	if x != nil {
+		return x.MessageType
+	}
+	return ""
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetAbsoluteExpiresAt() int64 {
+	if x != nil {
+		return x.AbsoluteExpiresAt
+	}
+	return 0
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetInactivityTimeout() int32 {
+	if x != nil {
+		return x.InactivityTimeout
+	}
+	return 0
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetLastExtensionSeconds() int32 {
+	if x != nil {
+		return x.LastExtensionSeconds
+	}
+	return 0
+}
+
+func (x *RequestTimeoutUpdatedNotification) GetManualExtension() bool {
+	if x != nil {
+		return x.ManualExtension
+	}
+	return false
+}
+
 // RequestStatusRequest asks the server whether a request is still pending.
 // MCP initiators use it as a liveness watchdog: the server owns the inactivity
 // timeout, so the MCP side polls instead of imposing its own wall clock.
@@ -1840,7 +1979,7 @@ type RequestStatusRequest struct {
 
 func (x *RequestStatusRequest) Reset() {
 	*x = RequestStatusRequest{}
-	mi := &file_agentassist_proto_msgTypes[27]
+	mi := &file_agentassist_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1852,7 +1991,7 @@ func (x *RequestStatusRequest) String() string {
 func (*RequestStatusRequest) ProtoMessage() {}
 
 func (x *RequestStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[27]
+	mi := &file_agentassist_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1865,7 +2004,7 @@ func (x *RequestStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestStatusRequest.ProtoReflect.Descriptor instead.
 func (*RequestStatusRequest) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{27}
+	return file_agentassist_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *RequestStatusRequest) GetRequestId() string {
@@ -1888,7 +2027,7 @@ type RequestStatusResponse struct {
 
 func (x *RequestStatusResponse) Reset() {
 	*x = RequestStatusResponse{}
-	mi := &file_agentassist_proto_msgTypes[28]
+	mi := &file_agentassist_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1900,7 +2039,7 @@ func (x *RequestStatusResponse) String() string {
 func (*RequestStatusResponse) ProtoMessage() {}
 
 func (x *RequestStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[28]
+	mi := &file_agentassist_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1913,7 +2052,7 @@ func (x *RequestStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestStatusResponse.ProtoReflect.Descriptor instead.
 func (*RequestStatusResponse) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{28}
+	return file_agentassist_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RequestStatusResponse) GetRequestId() string {
@@ -1945,7 +2084,7 @@ type OnlineUser struct {
 
 func (x *OnlineUser) Reset() {
 	*x = OnlineUser{}
-	mi := &file_agentassist_proto_msgTypes[29]
+	mi := &file_agentassist_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1957,7 +2096,7 @@ func (x *OnlineUser) String() string {
 func (*OnlineUser) ProtoMessage() {}
 
 func (x *OnlineUser) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[29]
+	mi := &file_agentassist_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1970,7 +2109,7 @@ func (x *OnlineUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnlineUser.ProtoReflect.Descriptor instead.
 func (*OnlineUser) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{29}
+	return file_agentassist_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *OnlineUser) GetClientId() string {
@@ -2006,7 +2145,7 @@ type GetOnlineUsersRequest struct {
 
 func (x *GetOnlineUsersRequest) Reset() {
 	*x = GetOnlineUsersRequest{}
-	mi := &file_agentassist_proto_msgTypes[30]
+	mi := &file_agentassist_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2018,7 +2157,7 @@ func (x *GetOnlineUsersRequest) String() string {
 func (*GetOnlineUsersRequest) ProtoMessage() {}
 
 func (x *GetOnlineUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[30]
+	mi := &file_agentassist_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2031,7 +2170,7 @@ func (x *GetOnlineUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOnlineUsersRequest.ProtoReflect.Descriptor instead.
 func (*GetOnlineUsersRequest) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{30}
+	return file_agentassist_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetOnlineUsersRequest) GetUserToken() string {
@@ -2054,7 +2193,7 @@ type GetOnlineUsersResponse struct {
 
 func (x *GetOnlineUsersResponse) Reset() {
 	*x = GetOnlineUsersResponse{}
-	mi := &file_agentassist_proto_msgTypes[31]
+	mi := &file_agentassist_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2066,7 +2205,7 @@ func (x *GetOnlineUsersResponse) String() string {
 func (*GetOnlineUsersResponse) ProtoMessage() {}
 
 func (x *GetOnlineUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[31]
+	mi := &file_agentassist_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2079,7 +2218,7 @@ func (x *GetOnlineUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOnlineUsersResponse.ProtoReflect.Descriptor instead.
 func (*GetOnlineUsersResponse) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{31}
+	return file_agentassist_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetOnlineUsersResponse) GetOnlineUsers() []*OnlineUser {
@@ -2121,7 +2260,7 @@ type ChatMessage struct {
 
 func (x *ChatMessage) Reset() {
 	*x = ChatMessage{}
-	mi := &file_agentassist_proto_msgTypes[32]
+	mi := &file_agentassist_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2133,7 +2272,7 @@ func (x *ChatMessage) String() string {
 func (*ChatMessage) ProtoMessage() {}
 
 func (x *ChatMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[32]
+	mi := &file_agentassist_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2146,7 +2285,7 @@ func (x *ChatMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatMessage.ProtoReflect.Descriptor instead.
 func (*ChatMessage) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{32}
+	return file_agentassist_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ChatMessage) GetMessageId() string {
@@ -2218,7 +2357,7 @@ type ForwardTarget struct {
 
 func (x *ForwardTarget) Reset() {
 	*x = ForwardTarget{}
-	mi := &file_agentassist_proto_msgTypes[33]
+	mi := &file_agentassist_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2230,7 +2369,7 @@ func (x *ForwardTarget) String() string {
 func (*ForwardTarget) ProtoMessage() {}
 
 func (x *ForwardTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[33]
+	mi := &file_agentassist_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2243,7 +2382,7 @@ func (x *ForwardTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardTarget.ProtoReflect.Descriptor instead.
 func (*ForwardTarget) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{33}
+	return file_agentassist_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ForwardTarget) GetMode() ForwardTarget_Mode {
@@ -2273,7 +2412,7 @@ type ForwardWindowItem struct {
 
 func (x *ForwardWindowItem) Reset() {
 	*x = ForwardWindowItem{}
-	mi := &file_agentassist_proto_msgTypes[34]
+	mi := &file_agentassist_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2285,7 +2424,7 @@ func (x *ForwardWindowItem) String() string {
 func (*ForwardWindowItem) ProtoMessage() {}
 
 func (x *ForwardWindowItem) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[34]
+	mi := &file_agentassist_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2298,7 +2437,7 @@ func (x *ForwardWindowItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardWindowItem.ProtoReflect.Descriptor instead.
 func (*ForwardWindowItem) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{34}
+	return file_agentassist_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ForwardWindowItem) GetWindowId() string {
@@ -2330,7 +2469,7 @@ type SendChatMessageRequest struct {
 
 func (x *SendChatMessageRequest) Reset() {
 	*x = SendChatMessageRequest{}
-	mi := &file_agentassist_proto_msgTypes[35]
+	mi := &file_agentassist_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2342,7 +2481,7 @@ func (x *SendChatMessageRequest) String() string {
 func (*SendChatMessageRequest) ProtoMessage() {}
 
 func (x *SendChatMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[35]
+	mi := &file_agentassist_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2355,7 +2494,7 @@ func (x *SendChatMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendChatMessageRequest.ProtoReflect.Descriptor instead.
 func (*SendChatMessageRequest) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{35}
+	return file_agentassist_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SendChatMessageRequest) GetReceiverClientId() string {
@@ -2390,7 +2529,7 @@ type ChatMessageNotification struct {
 
 func (x *ChatMessageNotification) Reset() {
 	*x = ChatMessageNotification{}
-	mi := &file_agentassist_proto_msgTypes[36]
+	mi := &file_agentassist_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2402,7 +2541,7 @@ func (x *ChatMessageNotification) String() string {
 func (*ChatMessageNotification) ProtoMessage() {}
 
 func (x *ChatMessageNotification) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[36]
+	mi := &file_agentassist_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2415,7 +2554,7 @@ func (x *ChatMessageNotification) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatMessageNotification.ProtoReflect.Descriptor instead.
 func (*ChatMessageNotification) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{36}
+	return file_agentassist_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ChatMessageNotification) GetChatMessage() *ChatMessage {
@@ -2440,7 +2579,7 @@ type ForwardStateQueryRequest struct {
 
 func (x *ForwardStateQueryRequest) Reset() {
 	*x = ForwardStateQueryRequest{}
-	mi := &file_agentassist_proto_msgTypes[37]
+	mi := &file_agentassist_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2452,7 +2591,7 @@ func (x *ForwardStateQueryRequest) String() string {
 func (*ForwardStateQueryRequest) ProtoMessage() {}
 
 func (x *ForwardStateQueryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[37]
+	mi := &file_agentassist_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2465,7 +2604,7 @@ func (x *ForwardStateQueryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardStateQueryRequest.ProtoReflect.Descriptor instead.
 func (*ForwardStateQueryRequest) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{37}
+	return file_agentassist_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ForwardStateQueryRequest) GetRequestId() string {
@@ -2508,7 +2647,7 @@ type ForwardStateQueryResponse struct {
 
 func (x *ForwardStateQueryResponse) Reset() {
 	*x = ForwardStateQueryResponse{}
-	mi := &file_agentassist_proto_msgTypes[38]
+	mi := &file_agentassist_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2520,7 +2659,7 @@ func (x *ForwardStateQueryResponse) String() string {
 func (*ForwardStateQueryResponse) ProtoMessage() {}
 
 func (x *ForwardStateQueryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[38]
+	mi := &file_agentassist_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2533,7 +2672,7 @@ func (x *ForwardStateQueryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardStateQueryResponse.ProtoReflect.Descriptor instead.
 func (*ForwardStateQueryResponse) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{38}
+	return file_agentassist_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ForwardStateQueryResponse) GetRequestId() string {
@@ -2586,7 +2725,7 @@ type ForwardStateChangedNotification struct {
 
 func (x *ForwardStateChangedNotification) Reset() {
 	*x = ForwardStateChangedNotification{}
-	mi := &file_agentassist_proto_msgTypes[39]
+	mi := &file_agentassist_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2598,7 +2737,7 @@ func (x *ForwardStateChangedNotification) String() string {
 func (*ForwardStateChangedNotification) ProtoMessage() {}
 
 func (x *ForwardStateChangedNotification) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[39]
+	mi := &file_agentassist_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2611,7 +2750,7 @@ func (x *ForwardStateChangedNotification) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardStateChangedNotification.ProtoReflect.Descriptor instead.
 func (*ForwardStateChangedNotification) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{39}
+	return file_agentassist_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ForwardStateChangedNotification) GetSourceClientId() string {
@@ -2652,7 +2791,7 @@ type ForwardDeliveryErrorNotification struct {
 
 func (x *ForwardDeliveryErrorNotification) Reset() {
 	*x = ForwardDeliveryErrorNotification{}
-	mi := &file_agentassist_proto_msgTypes[40]
+	mi := &file_agentassist_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2664,7 +2803,7 @@ func (x *ForwardDeliveryErrorNotification) String() string {
 func (*ForwardDeliveryErrorNotification) ProtoMessage() {}
 
 func (x *ForwardDeliveryErrorNotification) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[40]
+	mi := &file_agentassist_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2677,7 +2816,7 @@ func (x *ForwardDeliveryErrorNotification) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForwardDeliveryErrorNotification.ProtoReflect.Descriptor instead.
 func (*ForwardDeliveryErrorNotification) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{40}
+	return file_agentassist_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ForwardDeliveryErrorNotification) GetTargetClientId() string {
@@ -2723,7 +2862,7 @@ type UserLoginResponse struct {
 
 func (x *UserLoginResponse) Reset() {
 	*x = UserLoginResponse{}
-	mi := &file_agentassist_proto_msgTypes[41]
+	mi := &file_agentassist_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2735,7 +2874,7 @@ func (x *UserLoginResponse) String() string {
 func (*UserLoginResponse) ProtoMessage() {}
 
 func (x *UserLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[41]
+	mi := &file_agentassist_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2748,7 +2887,7 @@ func (x *UserLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserLoginResponse.ProtoReflect.Descriptor instead.
 func (*UserLoginResponse) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{41}
+	return file_agentassist_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *UserLoginResponse) GetClientId() string {
@@ -2788,7 +2927,7 @@ type UserConnectionStatusNotification struct {
 
 func (x *UserConnectionStatusNotification) Reset() {
 	*x = UserConnectionStatusNotification{}
-	mi := &file_agentassist_proto_msgTypes[42]
+	mi := &file_agentassist_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2800,7 +2939,7 @@ func (x *UserConnectionStatusNotification) String() string {
 func (*UserConnectionStatusNotification) ProtoMessage() {}
 
 func (x *UserConnectionStatusNotification) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[42]
+	mi := &file_agentassist_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2813,7 +2952,7 @@ func (x *UserConnectionStatusNotification) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserConnectionStatusNotification.ProtoReflect.Descriptor instead.
 func (*UserConnectionStatusNotification) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{42}
+	return file_agentassist_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *UserConnectionStatusNotification) GetUser() *OnlineUser {
@@ -2862,6 +3001,7 @@ type WebsocketMessage struct {
 	//	activity); the server replies with ResetTimeoutResponse only on failure
 	//
 	// ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+	// RequestTimeoutUpdated: notification that the authoritative expiry changed
 	Cmd string `protobuf:"bytes,1,opt,name=Cmd,proto3" json:"Cmd,omitempty"`
 	// ask question
 	AskQuestionRequest *AskQuestionRequest `protobuf:"bytes,2,opt,name=AskQuestionRequest,proto3" json:"AskQuestionRequest,omitempty"`
@@ -2905,6 +3045,8 @@ type WebsocketMessage struct {
 	ResetTimeoutRequest *ResetTimeoutRequest `protobuf:"bytes,29,opt,name=ResetTimeoutRequest,proto3" json:"ResetTimeoutRequest,omitempty"`
 	// reset timeout response
 	ResetTimeoutResponse *ResetTimeoutResponse `protobuf:"bytes,30,opt,name=ResetTimeoutResponse,proto3" json:"ResetTimeoutResponse,omitempty"`
+	// request timeout updated notification
+	RequestTimeoutUpdatedNotification *RequestTimeoutUpdatedNotification `protobuf:"bytes,31,opt,name=RequestTimeoutUpdatedNotification,proto3" json:"RequestTimeoutUpdatedNotification,omitempty"`
 	// str param
 	StrParam string `protobuf:"bytes,12,opt,name=StrParam,proto3" json:"StrParam,omitempty"`
 	// user nickname (for UserLogin and notifications)
@@ -2915,7 +3057,7 @@ type WebsocketMessage struct {
 
 func (x *WebsocketMessage) Reset() {
 	*x = WebsocketMessage{}
-	mi := &file_agentassist_proto_msgTypes[43]
+	mi := &file_agentassist_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2927,7 +3069,7 @@ func (x *WebsocketMessage) String() string {
 func (*WebsocketMessage) ProtoMessage() {}
 
 func (x *WebsocketMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_agentassist_proto_msgTypes[43]
+	mi := &file_agentassist_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2940,7 +3082,7 @@ func (x *WebsocketMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebsocketMessage.ProtoReflect.Descriptor instead.
 func (*WebsocketMessage) Descriptor() ([]byte, []int) {
-	return file_agentassist_proto_rawDescGZIP(), []int{43}
+	return file_agentassist_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *WebsocketMessage) GetCmd() string {
@@ -3097,6 +3239,13 @@ func (x *WebsocketMessage) GetResetTimeoutResponse() *ResetTimeoutResponse {
 	return nil
 }
 
+func (x *WebsocketMessage) GetRequestTimeoutUpdatedNotification() *RequestTimeoutUpdatedNotification {
+	if x != nil {
+		return x.RequestTimeoutUpdatedNotification
+	}
+	return nil
+}
+
 func (x *WebsocketMessage) GetStrParam() string {
 	if x != nil {
 		return x.StrParam
@@ -3156,13 +3305,14 @@ const file_agentassist_proto_rawDesc = "" +
 	"\tAgentName\x18\x04 \x01(\tR\tAgentName\x12.\n" +
 	"\x12ReasoningModelName\x18\x05 \x01(\tR\x12ReasoningModelName\x12$\n" +
 	"\rMcpClientName\x18\x06 \x01(\tR\rMcpClientName\x128\n" +
-	"\tQuestions\x18\a \x03(\v2\x1a.agentassistproto.QuestionR\tQuestions\"\xc1\x01\n" +
+	"\tQuestions\x18\a \x03(\v2\x1a.agentassistproto.QuestionR\tQuestions\"\xdf\x01\n" +
 	"\x12AskQuestionRequest\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x1c\n" +
 	"\tUserToken\x18\x02 \x01(\tR\tUserToken\x12A\n" +
 	"\aRequest\x18\x03 \x01(\v2'.agentassistproto.McpAskQuestionRequestR\aRequest\x12\x1c\n" +
 	"\tTimestamp\x18\x04 \x01(\x03R\tTimestamp\x12\x1c\n" +
-	"\tSessionId\x18\x05 \x01(\tR\tSessionId\"\xfd\x01\n" +
+	"\tSessionId\x18\x05 \x01(\tR\tSessionId\x12\x1c\n" +
+	"\tExpiresAt\x18\x06 \x01(\x03R\tExpiresAt\"\xfd\x01\n" +
 	"\x13AskQuestionResponse\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x18\n" +
 	"\aIsError\x18\x02 \x01(\bR\aIsError\x12C\n" +
@@ -3177,13 +3327,14 @@ const file_agentassist_proto_rawDesc = "" +
 	"\aTimeout\x18\x03 \x01(\x05R\aTimeout\x12\x1c\n" +
 	"\tAgentName\x18\x04 \x01(\tR\tAgentName\x12.\n" +
 	"\x12ReasoningModelName\x18\x05 \x01(\tR\x12ReasoningModelName\x12$\n" +
-	"\rMcpClientName\x18\x06 \x01(\tR\rMcpClientName\"\xbf\x01\n" +
+	"\rMcpClientName\x18\x06 \x01(\tR\rMcpClientName\"\xdd\x01\n" +
 	"\x11WorkReportRequest\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x1c\n" +
 	"\tUserToken\x18\x02 \x01(\tR\tUserToken\x12@\n" +
 	"\aRequest\x18\x03 \x01(\v2&.agentassistproto.McpWorkReportRequestR\aRequest\x12\x1c\n" +
 	"\tTimestamp\x18\x04 \x01(\x03R\tTimestamp\x12\x1c\n" +
-	"\tSessionId\x18\x05 \x01(\tR\tSessionId\"\xfb\x01\n" +
+	"\tSessionId\x18\x05 \x01(\tR\tSessionId\x12\x1c\n" +
+	"\tExpiresAt\x18\x06 \x01(\x03R\tExpiresAt\"\xfb\x01\n" +
 	"\x12WorkReportResponse\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x18\n" +
 	"\aIsError\x18\x02 \x01(\bR\aIsError\x12B\n" +
@@ -3216,14 +3367,16 @@ const file_agentassist_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01\":\n" +
 	"\x19GetPendingMessagesRequest\x12\x1d\n" +
 	"\n" +
-	"user_token\x18\x01 \x01(\tR\tuserToken\"\x99\x02\n" +
+	"user_token\x18\x01 \x01(\tR\tuserToken\"\xb8\x02\n" +
 	"\x0ePendingMessage\x12!\n" +
 	"\fmessage_type\x18\x01 \x01(\tR\vmessageType\x12V\n" +
 	"\x14ask_question_request\x18\x02 \x01(\v2$.agentassistproto.AskQuestionRequestR\x12askQuestionRequest\x12S\n" +
 	"\x13work_report_request\x18\x03 \x01(\v2#.agentassistproto.WorkReportRequestR\x11workReportRequest\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x04 \x01(\x03R\tcreatedAt\x12\x18\n" +
-	"\atimeout\x18\x05 \x01(\x05R\atimeout\"\x8a\x01\n" +
+	"\atimeout\x18\x05 \x01(\x05R\atimeout\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\x03R\texpiresAt\"\x8a\x01\n" +
 	"\x1aGetPendingMessagesResponse\x12K\n" +
 	"\x10pending_messages\x18\x01 \x03(\v2 .agentassistproto.PendingMessageR\x0fpendingMessages\x12\x1f\n" +
 	"\vtotal_count\x18\x02 \x01(\x05R\n" +
@@ -3240,12 +3393,23 @@ const file_agentassist_proto_rawDesc = "" +
 	"\tUserToken\x18\x02 \x01(\tR\tUserToken\x12\x1c\n" +
 	"\tTimestamp\x18\x03 \x01(\x03R\tTimestamp\"0\n" +
 	"\x14McpHeartbeatResponse\x12\x18\n" +
-	"\aSuccess\x18\x01 \x01(\bR\aSuccess\"3\n" +
+	"\aSuccess\x18\x01 \x01(\bR\aSuccess\"_\n" +
 	"\x13ResetTimeoutRequest\x12\x1c\n" +
-	"\tRequestId\x18\x01 \x01(\tR\tRequestId\"N\n" +
+	"\tRequestId\x18\x01 \x01(\tR\tRequestId\x12*\n" +
+	"\x11extend_by_seconds\x18\x02 \x01(\x05R\x0fextendBySeconds\"N\n" +
 	"\x14ResetTimeoutResponse\x12\x1c\n" +
 	"\tRequestId\x18\x01 \x01(\tR\tRequestId\x12\x18\n" +
-	"\aSuccess\x18\x02 \x01(\bR\aSuccess\"4\n" +
+	"\aSuccess\x18\x02 \x01(\bR\aSuccess\"\xc4\x02\n" +
+	"!RequestTimeoutUpdatedNotification\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12!\n" +
+	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\x03R\texpiresAt\x12.\n" +
+	"\x13absolute_expires_at\x18\x04 \x01(\x03R\x11absoluteExpiresAt\x12-\n" +
+	"\x12inactivity_timeout\x18\x05 \x01(\x05R\x11inactivityTimeout\x124\n" +
+	"\x16last_extension_seconds\x18\x06 \x01(\x05R\x14lastExtensionSeconds\x12)\n" +
+	"\x10manual_extension\x18\a \x01(\bR\x0fmanualExtension\"4\n" +
 	"\x14RequestStatusRequest\x12\x1c\n" +
 	"\tRequestId\x18\x01 \x01(\tR\tRequestId\"O\n" +
 	"\x15RequestStatusResponse\x12\x1c\n" +
@@ -3317,7 +3481,7 @@ const file_agentassist_proto_rawDesc = "" +
 	" UserConnectionStatusNotification\x120\n" +
 	"\x04user\x18\x01 \x01(\v2\x1c.agentassistproto.OnlineUserR\x04user\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1c\n" +
-	"\ttimestamp\x18\x03 \x01(\x03R\ttimestamp\"\xc6\x11\n" +
+	"\ttimestamp\x18\x03 \x01(\x03R\ttimestamp\"\xca\x12\n" +
 	"\x10WebsocketMessage\x12\x10\n" +
 	"\x03Cmd\x18\x01 \x01(\tR\x03Cmd\x12T\n" +
 	"\x12AskQuestionRequest\x18\x02 \x01(\v2$.agentassistproto.AskQuestionRequestR\x12AskQuestionRequest\x12Q\n" +
@@ -3340,7 +3504,8 @@ const file_agentassist_proto_rawDesc = "" +
 	"\x1fForwardStateChangedNotification\x18\x1b \x01(\v21.agentassistproto.ForwardStateChangedNotificationR\x1fForwardStateChangedNotification\x12~\n" +
 	" ForwardDeliveryErrorNotification\x18\x1c \x01(\v22.agentassistproto.ForwardDeliveryErrorNotificationR ForwardDeliveryErrorNotification\x12W\n" +
 	"\x13ResetTimeoutRequest\x18\x1d \x01(\v2%.agentassistproto.ResetTimeoutRequestR\x13ResetTimeoutRequest\x12Z\n" +
-	"\x14ResetTimeoutResponse\x18\x1e \x01(\v2&.agentassistproto.ResetTimeoutResponseR\x14ResetTimeoutResponse\x12\x1a\n" +
+	"\x14ResetTimeoutResponse\x18\x1e \x01(\v2&.agentassistproto.ResetTimeoutResponseR\x14ResetTimeoutResponse\x12\x81\x01\n" +
+	"!RequestTimeoutUpdatedNotification\x18\x1f \x01(\v23.agentassistproto.RequestTimeoutUpdatedNotificationR!RequestTimeoutUpdatedNotification\x12\x1a\n" +
 	"\bStrParam\x18\f \x01(\tR\bStrParam\x12\x1a\n" +
 	"\bNickname\x18\x12 \x01(\tR\bNickname2\xec\x03\n" +
 	"\x0eSrvAgentAssist\x12Z\n" +
@@ -3365,56 +3530,57 @@ func file_agentassist_proto_rawDescGZIP() []byte {
 }
 
 var file_agentassist_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agentassist_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_agentassist_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_agentassist_proto_goTypes = []any{
-	(ForwardTarget_Mode)(0),                  // 0: agentassistproto.ForwardTarget.Mode
-	(*TextContent)(nil),                      // 1: agentassistproto.TextContent
-	(*ImageContent)(nil),                     // 2: agentassistproto.ImageContent
-	(*AudioContent)(nil),                     // 3: agentassistproto.AudioContent
-	(*EmbeddedResource)(nil),                 // 4: agentassistproto.EmbeddedResource
-	(*McpResultContent)(nil),                 // 5: agentassistproto.McpResultContent
-	(*MsgEmpty)(nil),                         // 6: agentassistproto.MsgEmpty
-	(*Option)(nil),                           // 7: agentassistproto.Option
-	(*Question)(nil),                         // 8: agentassistproto.Question
-	(*McpAskQuestionRequest)(nil),            // 9: agentassistproto.McpAskQuestionRequest
-	(*AskQuestionRequest)(nil),               // 10: agentassistproto.AskQuestionRequest
-	(*AskQuestionResponse)(nil),              // 11: agentassistproto.AskQuestionResponse
-	(*McpWorkReportRequest)(nil),             // 12: agentassistproto.McpWorkReportRequest
-	(*WorkReportRequest)(nil),                // 13: agentassistproto.WorkReportRequest
-	(*WorkReportResponse)(nil),               // 14: agentassistproto.WorkReportResponse
-	(*McpClientInfoData)(nil),                // 15: agentassistproto.McpClientInfoData
-	(*McpClientInfoRequest)(nil),             // 16: agentassistproto.McpClientInfoRequest
-	(*McpClientInfoResponse)(nil),            // 17: agentassistproto.McpClientInfoResponse
-	(*CheckMessageValidityRequest)(nil),      // 18: agentassistproto.CheckMessageValidityRequest
-	(*CheckMessageValidityResponse)(nil),     // 19: agentassistproto.CheckMessageValidityResponse
-	(*GetPendingMessagesRequest)(nil),        // 20: agentassistproto.GetPendingMessagesRequest
-	(*PendingMessage)(nil),                   // 21: agentassistproto.PendingMessage
-	(*GetPendingMessagesResponse)(nil),       // 22: agentassistproto.GetPendingMessagesResponse
-	(*RequestCancelledNotification)(nil),     // 23: agentassistproto.RequestCancelledNotification
-	(*McpHeartbeatRequest)(nil),              // 24: agentassistproto.McpHeartbeatRequest
-	(*McpHeartbeatResponse)(nil),             // 25: agentassistproto.McpHeartbeatResponse
-	(*ResetTimeoutRequest)(nil),              // 26: agentassistproto.ResetTimeoutRequest
-	(*ResetTimeoutResponse)(nil),             // 27: agentassistproto.ResetTimeoutResponse
-	(*RequestStatusRequest)(nil),             // 28: agentassistproto.RequestStatusRequest
-	(*RequestStatusResponse)(nil),            // 29: agentassistproto.RequestStatusResponse
-	(*OnlineUser)(nil),                       // 30: agentassistproto.OnlineUser
-	(*GetOnlineUsersRequest)(nil),            // 31: agentassistproto.GetOnlineUsersRequest
-	(*GetOnlineUsersResponse)(nil),           // 32: agentassistproto.GetOnlineUsersResponse
-	(*ChatMessage)(nil),                      // 33: agentassistproto.ChatMessage
-	(*ForwardTarget)(nil),                    // 34: agentassistproto.ForwardTarget
-	(*ForwardWindowItem)(nil),                // 35: agentassistproto.ForwardWindowItem
-	(*SendChatMessageRequest)(nil),           // 36: agentassistproto.SendChatMessageRequest
-	(*ChatMessageNotification)(nil),          // 37: agentassistproto.ChatMessageNotification
-	(*ForwardStateQueryRequest)(nil),         // 38: agentassistproto.ForwardStateQueryRequest
-	(*ForwardStateQueryResponse)(nil),        // 39: agentassistproto.ForwardStateQueryResponse
-	(*ForwardStateChangedNotification)(nil),  // 40: agentassistproto.ForwardStateChangedNotification
-	(*ForwardDeliveryErrorNotification)(nil), // 41: agentassistproto.ForwardDeliveryErrorNotification
-	(*UserLoginResponse)(nil),                // 42: agentassistproto.UserLoginResponse
-	(*UserConnectionStatusNotification)(nil), // 43: agentassistproto.UserConnectionStatusNotification
-	(*WebsocketMessage)(nil),                 // 44: agentassistproto.WebsocketMessage
-	nil,                                      // 45: agentassistproto.AskQuestionResponse.MetaEntry
-	nil,                                      // 46: agentassistproto.WorkReportResponse.MetaEntry
-	nil,                                      // 47: agentassistproto.CheckMessageValidityResponse.ValidityEntry
+	(ForwardTarget_Mode)(0),                   // 0: agentassistproto.ForwardTarget.Mode
+	(*TextContent)(nil),                       // 1: agentassistproto.TextContent
+	(*ImageContent)(nil),                      // 2: agentassistproto.ImageContent
+	(*AudioContent)(nil),                      // 3: agentassistproto.AudioContent
+	(*EmbeddedResource)(nil),                  // 4: agentassistproto.EmbeddedResource
+	(*McpResultContent)(nil),                  // 5: agentassistproto.McpResultContent
+	(*MsgEmpty)(nil),                          // 6: agentassistproto.MsgEmpty
+	(*Option)(nil),                            // 7: agentassistproto.Option
+	(*Question)(nil),                          // 8: agentassistproto.Question
+	(*McpAskQuestionRequest)(nil),             // 9: agentassistproto.McpAskQuestionRequest
+	(*AskQuestionRequest)(nil),                // 10: agentassistproto.AskQuestionRequest
+	(*AskQuestionResponse)(nil),               // 11: agentassistproto.AskQuestionResponse
+	(*McpWorkReportRequest)(nil),              // 12: agentassistproto.McpWorkReportRequest
+	(*WorkReportRequest)(nil),                 // 13: agentassistproto.WorkReportRequest
+	(*WorkReportResponse)(nil),                // 14: agentassistproto.WorkReportResponse
+	(*McpClientInfoData)(nil),                 // 15: agentassistproto.McpClientInfoData
+	(*McpClientInfoRequest)(nil),              // 16: agentassistproto.McpClientInfoRequest
+	(*McpClientInfoResponse)(nil),             // 17: agentassistproto.McpClientInfoResponse
+	(*CheckMessageValidityRequest)(nil),       // 18: agentassistproto.CheckMessageValidityRequest
+	(*CheckMessageValidityResponse)(nil),      // 19: agentassistproto.CheckMessageValidityResponse
+	(*GetPendingMessagesRequest)(nil),         // 20: agentassistproto.GetPendingMessagesRequest
+	(*PendingMessage)(nil),                    // 21: agentassistproto.PendingMessage
+	(*GetPendingMessagesResponse)(nil),        // 22: agentassistproto.GetPendingMessagesResponse
+	(*RequestCancelledNotification)(nil),      // 23: agentassistproto.RequestCancelledNotification
+	(*McpHeartbeatRequest)(nil),               // 24: agentassistproto.McpHeartbeatRequest
+	(*McpHeartbeatResponse)(nil),              // 25: agentassistproto.McpHeartbeatResponse
+	(*ResetTimeoutRequest)(nil),               // 26: agentassistproto.ResetTimeoutRequest
+	(*ResetTimeoutResponse)(nil),              // 27: agentassistproto.ResetTimeoutResponse
+	(*RequestTimeoutUpdatedNotification)(nil), // 28: agentassistproto.RequestTimeoutUpdatedNotification
+	(*RequestStatusRequest)(nil),              // 29: agentassistproto.RequestStatusRequest
+	(*RequestStatusResponse)(nil),             // 30: agentassistproto.RequestStatusResponse
+	(*OnlineUser)(nil),                        // 31: agentassistproto.OnlineUser
+	(*GetOnlineUsersRequest)(nil),             // 32: agentassistproto.GetOnlineUsersRequest
+	(*GetOnlineUsersResponse)(nil),            // 33: agentassistproto.GetOnlineUsersResponse
+	(*ChatMessage)(nil),                       // 34: agentassistproto.ChatMessage
+	(*ForwardTarget)(nil),                     // 35: agentassistproto.ForwardTarget
+	(*ForwardWindowItem)(nil),                 // 36: agentassistproto.ForwardWindowItem
+	(*SendChatMessageRequest)(nil),            // 37: agentassistproto.SendChatMessageRequest
+	(*ChatMessageNotification)(nil),           // 38: agentassistproto.ChatMessageNotification
+	(*ForwardStateQueryRequest)(nil),          // 39: agentassistproto.ForwardStateQueryRequest
+	(*ForwardStateQueryResponse)(nil),         // 40: agentassistproto.ForwardStateQueryResponse
+	(*ForwardStateChangedNotification)(nil),   // 41: agentassistproto.ForwardStateChangedNotification
+	(*ForwardDeliveryErrorNotification)(nil),  // 42: agentassistproto.ForwardDeliveryErrorNotification
+	(*UserLoginResponse)(nil),                 // 43: agentassistproto.UserLoginResponse
+	(*UserConnectionStatusNotification)(nil),  // 44: agentassistproto.UserConnectionStatusNotification
+	(*WebsocketMessage)(nil),                  // 45: agentassistproto.WebsocketMessage
+	nil,                                       // 46: agentassistproto.AskQuestionResponse.MetaEntry
+	nil,                                       // 47: agentassistproto.WorkReportResponse.MetaEntry
+	nil,                                       // 48: agentassistproto.CheckMessageValidityResponse.ValidityEntry
 }
 var file_agentassist_proto_depIdxs = []int32{
 	1,  // 0: agentassistproto.McpResultContent.text:type_name -> agentassistproto.TextContent
@@ -3424,24 +3590,24 @@ var file_agentassist_proto_depIdxs = []int32{
 	7,  // 4: agentassistproto.Question.options:type_name -> agentassistproto.Option
 	8,  // 5: agentassistproto.McpAskQuestionRequest.Questions:type_name -> agentassistproto.Question
 	9,  // 6: agentassistproto.AskQuestionRequest.Request:type_name -> agentassistproto.McpAskQuestionRequest
-	45, // 7: agentassistproto.AskQuestionResponse.Meta:type_name -> agentassistproto.AskQuestionResponse.MetaEntry
+	46, // 7: agentassistproto.AskQuestionResponse.Meta:type_name -> agentassistproto.AskQuestionResponse.MetaEntry
 	5,  // 8: agentassistproto.AskQuestionResponse.contents:type_name -> agentassistproto.McpResultContent
 	12, // 9: agentassistproto.WorkReportRequest.Request:type_name -> agentassistproto.McpWorkReportRequest
-	46, // 10: agentassistproto.WorkReportResponse.Meta:type_name -> agentassistproto.WorkReportResponse.MetaEntry
+	47, // 10: agentassistproto.WorkReportResponse.Meta:type_name -> agentassistproto.WorkReportResponse.MetaEntry
 	5,  // 11: agentassistproto.WorkReportResponse.contents:type_name -> agentassistproto.McpResultContent
 	15, // 12: agentassistproto.McpClientInfoRequest.Request:type_name -> agentassistproto.McpClientInfoData
-	47, // 13: agentassistproto.CheckMessageValidityResponse.validity:type_name -> agentassistproto.CheckMessageValidityResponse.ValidityEntry
+	48, // 13: agentassistproto.CheckMessageValidityResponse.validity:type_name -> agentassistproto.CheckMessageValidityResponse.ValidityEntry
 	10, // 14: agentassistproto.PendingMessage.ask_question_request:type_name -> agentassistproto.AskQuestionRequest
 	13, // 15: agentassistproto.PendingMessage.work_report_request:type_name -> agentassistproto.WorkReportRequest
 	21, // 16: agentassistproto.GetPendingMessagesResponse.pending_messages:type_name -> agentassistproto.PendingMessage
-	30, // 17: agentassistproto.GetOnlineUsersResponse.online_users:type_name -> agentassistproto.OnlineUser
-	34, // 18: agentassistproto.ChatMessage.forward_target:type_name -> agentassistproto.ForwardTarget
+	31, // 17: agentassistproto.GetOnlineUsersResponse.online_users:type_name -> agentassistproto.OnlineUser
+	35, // 18: agentassistproto.ChatMessage.forward_target:type_name -> agentassistproto.ForwardTarget
 	0,  // 19: agentassistproto.ForwardTarget.mode:type_name -> agentassistproto.ForwardTarget.Mode
-	34, // 20: agentassistproto.SendChatMessageRequest.forward_target:type_name -> agentassistproto.ForwardTarget
-	33, // 21: agentassistproto.ChatMessageNotification.chat_message:type_name -> agentassistproto.ChatMessage
-	35, // 22: agentassistproto.ForwardStateQueryResponse.windows:type_name -> agentassistproto.ForwardWindowItem
-	35, // 23: agentassistproto.ForwardStateChangedNotification.windows:type_name -> agentassistproto.ForwardWindowItem
-	30, // 24: agentassistproto.UserConnectionStatusNotification.user:type_name -> agentassistproto.OnlineUser
+	35, // 20: agentassistproto.SendChatMessageRequest.forward_target:type_name -> agentassistproto.ForwardTarget
+	34, // 21: agentassistproto.ChatMessageNotification.chat_message:type_name -> agentassistproto.ChatMessage
+	36, // 22: agentassistproto.ForwardStateQueryResponse.windows:type_name -> agentassistproto.ForwardWindowItem
+	36, // 23: agentassistproto.ForwardStateChangedNotification.windows:type_name -> agentassistproto.ForwardWindowItem
+	31, // 24: agentassistproto.UserConnectionStatusNotification.user:type_name -> agentassistproto.OnlineUser
 	10, // 25: agentassistproto.WebsocketMessage.AskQuestionRequest:type_name -> agentassistproto.AskQuestionRequest
 	13, // 26: agentassistproto.WebsocketMessage.WorkReportRequest:type_name -> agentassistproto.WorkReportRequest
 	11, // 27: agentassistproto.WebsocketMessage.AskQuestionResponse:type_name -> agentassistproto.AskQuestionResponse
@@ -3451,33 +3617,34 @@ var file_agentassist_proto_depIdxs = []int32{
 	20, // 31: agentassistproto.WebsocketMessage.GetPendingMessagesRequest:type_name -> agentassistproto.GetPendingMessagesRequest
 	22, // 32: agentassistproto.WebsocketMessage.GetPendingMessagesResponse:type_name -> agentassistproto.GetPendingMessagesResponse
 	23, // 33: agentassistproto.WebsocketMessage.RequestCancelledNotification:type_name -> agentassistproto.RequestCancelledNotification
-	31, // 34: agentassistproto.WebsocketMessage.GetOnlineUsersRequest:type_name -> agentassistproto.GetOnlineUsersRequest
-	32, // 35: agentassistproto.WebsocketMessage.GetOnlineUsersResponse:type_name -> agentassistproto.GetOnlineUsersResponse
-	36, // 36: agentassistproto.WebsocketMessage.SendChatMessageRequest:type_name -> agentassistproto.SendChatMessageRequest
-	37, // 37: agentassistproto.WebsocketMessage.ChatMessageNotification:type_name -> agentassistproto.ChatMessageNotification
-	42, // 38: agentassistproto.WebsocketMessage.UserLoginResponse:type_name -> agentassistproto.UserLoginResponse
-	43, // 39: agentassistproto.WebsocketMessage.UserConnectionStatusNotification:type_name -> agentassistproto.UserConnectionStatusNotification
-	38, // 40: agentassistproto.WebsocketMessage.ForwardStateQueryRequest:type_name -> agentassistproto.ForwardStateQueryRequest
-	39, // 41: agentassistproto.WebsocketMessage.ForwardStateQueryResponse:type_name -> agentassistproto.ForwardStateQueryResponse
-	40, // 42: agentassistproto.WebsocketMessage.ForwardStateChangedNotification:type_name -> agentassistproto.ForwardStateChangedNotification
-	41, // 43: agentassistproto.WebsocketMessage.ForwardDeliveryErrorNotification:type_name -> agentassistproto.ForwardDeliveryErrorNotification
+	32, // 34: agentassistproto.WebsocketMessage.GetOnlineUsersRequest:type_name -> agentassistproto.GetOnlineUsersRequest
+	33, // 35: agentassistproto.WebsocketMessage.GetOnlineUsersResponse:type_name -> agentassistproto.GetOnlineUsersResponse
+	37, // 36: agentassistproto.WebsocketMessage.SendChatMessageRequest:type_name -> agentassistproto.SendChatMessageRequest
+	38, // 37: agentassistproto.WebsocketMessage.ChatMessageNotification:type_name -> agentassistproto.ChatMessageNotification
+	43, // 38: agentassistproto.WebsocketMessage.UserLoginResponse:type_name -> agentassistproto.UserLoginResponse
+	44, // 39: agentassistproto.WebsocketMessage.UserConnectionStatusNotification:type_name -> agentassistproto.UserConnectionStatusNotification
+	39, // 40: agentassistproto.WebsocketMessage.ForwardStateQueryRequest:type_name -> agentassistproto.ForwardStateQueryRequest
+	40, // 41: agentassistproto.WebsocketMessage.ForwardStateQueryResponse:type_name -> agentassistproto.ForwardStateQueryResponse
+	41, // 42: agentassistproto.WebsocketMessage.ForwardStateChangedNotification:type_name -> agentassistproto.ForwardStateChangedNotification
+	42, // 43: agentassistproto.WebsocketMessage.ForwardDeliveryErrorNotification:type_name -> agentassistproto.ForwardDeliveryErrorNotification
 	26, // 44: agentassistproto.WebsocketMessage.ResetTimeoutRequest:type_name -> agentassistproto.ResetTimeoutRequest
 	27, // 45: agentassistproto.WebsocketMessage.ResetTimeoutResponse:type_name -> agentassistproto.ResetTimeoutResponse
-	10, // 46: agentassistproto.SrvAgentAssist.AskQuestion:input_type -> agentassistproto.AskQuestionRequest
-	13, // 47: agentassistproto.SrvAgentAssist.WorkReport:input_type -> agentassistproto.WorkReportRequest
-	16, // 48: agentassistproto.SrvAgentAssist.SendMcpClientInfo:input_type -> agentassistproto.McpClientInfoRequest
-	24, // 49: agentassistproto.SrvAgentAssist.Heartbeat:input_type -> agentassistproto.McpHeartbeatRequest
-	28, // 50: agentassistproto.SrvAgentAssist.GetRequestStatus:input_type -> agentassistproto.RequestStatusRequest
-	11, // 51: agentassistproto.SrvAgentAssist.AskQuestion:output_type -> agentassistproto.AskQuestionResponse
-	14, // 52: agentassistproto.SrvAgentAssist.WorkReport:output_type -> agentassistproto.WorkReportResponse
-	17, // 53: agentassistproto.SrvAgentAssist.SendMcpClientInfo:output_type -> agentassistproto.McpClientInfoResponse
-	25, // 54: agentassistproto.SrvAgentAssist.Heartbeat:output_type -> agentassistproto.McpHeartbeatResponse
-	29, // 55: agentassistproto.SrvAgentAssist.GetRequestStatus:output_type -> agentassistproto.RequestStatusResponse
-	51, // [51:56] is the sub-list for method output_type
-	46, // [46:51] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	28, // 46: agentassistproto.WebsocketMessage.RequestTimeoutUpdatedNotification:type_name -> agentassistproto.RequestTimeoutUpdatedNotification
+	10, // 47: agentassistproto.SrvAgentAssist.AskQuestion:input_type -> agentassistproto.AskQuestionRequest
+	13, // 48: agentassistproto.SrvAgentAssist.WorkReport:input_type -> agentassistproto.WorkReportRequest
+	16, // 49: agentassistproto.SrvAgentAssist.SendMcpClientInfo:input_type -> agentassistproto.McpClientInfoRequest
+	24, // 50: agentassistproto.SrvAgentAssist.Heartbeat:input_type -> agentassistproto.McpHeartbeatRequest
+	29, // 51: agentassistproto.SrvAgentAssist.GetRequestStatus:input_type -> agentassistproto.RequestStatusRequest
+	11, // 52: agentassistproto.SrvAgentAssist.AskQuestion:output_type -> agentassistproto.AskQuestionResponse
+	14, // 53: agentassistproto.SrvAgentAssist.WorkReport:output_type -> agentassistproto.WorkReportResponse
+	17, // 54: agentassistproto.SrvAgentAssist.SendMcpClientInfo:output_type -> agentassistproto.McpClientInfoResponse
+	25, // 55: agentassistproto.SrvAgentAssist.Heartbeat:output_type -> agentassistproto.McpHeartbeatResponse
+	30, // 56: agentassistproto.SrvAgentAssist.GetRequestStatus:output_type -> agentassistproto.RequestStatusResponse
+	52, // [52:57] is the sub-list for method output_type
+	47, // [47:52] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_agentassist_proto_init() }
@@ -3491,7 +3658,7 @@ func file_agentassist_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agentassist_proto_rawDesc), len(file_agentassist_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   47,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

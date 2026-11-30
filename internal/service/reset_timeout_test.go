@@ -11,6 +11,11 @@ import (
 // pending AskQuestion so that handleResetTimeout has something to reset.
 func pendingAskQuestionFor(t *testing.T, broadcaster *Broadcaster, client *WebClient, requestID, token string) chan struct{} {
 	t.Helper()
+	return pendingAskQuestionForTimeout(t, broadcaster, client, requestID, token, 600)
+}
+
+func pendingAskQuestionForTimeout(t *testing.T, broadcaster *Broadcaster, client *WebClient, requestID, token string, timeout int) chan struct{} {
+	t.Helper()
 
 	broadcaster.RegisterClient(client)
 	deadline := time.Now().Add(2 * time.Second)
@@ -18,14 +23,20 @@ func pendingAskQuestionFor(t *testing.T, broadcaster *Broadcaster, client *WebCl
 		time.Sleep(time.Millisecond)
 	}
 
+	timeoutState := NewRequestTimeoutState(
+		time.Now(),
+		time.Duration(timeout)*requestTimeoutUnit,
+		timeout,
+		requestAbsoluteLifetime,
+	)
 	resetChan := broadcaster.BroadcastToToken(&agentassistproto.WebsocketMessage{
 		Cmd: "AskQuestion",
 		AskQuestionRequest: &agentassistproto.AskQuestionRequest{
 			ID:        requestID,
 			UserToken: token,
-			Request:   &agentassistproto.McpAskQuestionRequest{Question: "q"},
+			Request:   &agentassistproto.McpAskQuestionRequest{Question: "q", Timeout: int32(timeout)},
 		},
-	}, token, make(chan *WebResponse, 1))
+	}, token, make(chan *WebResponse, 1), timeoutState)
 	waitPending(t, broadcaster, requestID)
 
 	// The broadcast lands in SendChan; drop it so that later reads only see
@@ -49,10 +60,10 @@ func drainReset(ch chan struct{}) bool {
 	}
 }
 
-// TestHandleResetTimeout_SuccessIsSilent checks that a successful reset emits
-// no downstream frame (otherwise every keystroke would cost a round trip) but
-// does signal the waiting RPC.
-func TestHandleResetTimeout_SuccessIsSilent(t *testing.T) {
+// TestHandleResetTimeout_SuccessHasNoDirectResponse checks that a successful
+// reset never gets a ResetTimeoutResponse. A RequestTimeoutUpdated broadcast is
+// allowed (and expected when the expiry moves); it is not a direct response.
+func TestHandleResetTimeout_SuccessHasNoDirectResponse(t *testing.T) {
 	broadcaster := NewBroadcaster()
 	client := NewWebClient("client-a")
 	client.SetToken("token-a")
@@ -70,8 +81,14 @@ func TestHandleResetTimeout_SuccessIsSilent(t *testing.T) {
 	}
 	select {
 	case msg := <-client.SendChan:
-		t.Fatalf("successful reset must not send a frame, got %q", msg.Cmd)
-	default:
+		if msg.Cmd == "ResetTimeoutResponse" {
+			t.Fatal("successful reset must not send a ResetTimeoutResponse")
+		}
+		if msg.Cmd != "RequestTimeoutUpdated" {
+			t.Fatalf("unexpected frame after successful reset: %q", msg.Cmd)
+		}
+	case <-time.After(50 * time.Millisecond):
+		// 若本次活动没有让截止时间前进，不会有任何下游帧，这也是合法路径。
 	}
 }
 
@@ -185,5 +202,105 @@ func TestHandleResetTimeout_RejectsForeignToken(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("rejected reset must be reported to the caller")
+	}
+}
+
+// TestHandleResetTimeout_ManualExtensionBroadcastsExpiry verifies the refresh
+// button path: the server applies the client-provided extension and broadcasts
+// the authoritative expiry to every client with the same token.
+func TestHandleResetTimeout_ManualExtensionBroadcastsExpiry(t *testing.T) {
+	broadcaster := NewBroadcaster()
+	client := NewWebClient("client-manual")
+	client.SetToken("token-manual")
+
+	resetChan := pendingAskQuestionForTimeout(t, broadcaster, client, "req-manual", "token-manual", 1)
+
+	h := NewWebSocketHandler(broadcaster, "test")
+	before := time.Now()
+	h.handleResetTimeout(client, &agentassistproto.WebsocketMessage{
+		Cmd: "ResetTimeout",
+		ResetTimeoutRequest: &agentassistproto.ResetTimeoutRequest{
+			RequestId:       "req-manual",
+			ExtendBySeconds: 180,
+		},
+	})
+
+	if !drainReset(resetChan) {
+		t.Fatal("manual extension must signal the waiting RPC")
+	}
+
+	broadcaster.mu.RLock()
+	req := broadcaster.pendingRequests["req-manual"]
+	broadcaster.mu.RUnlock()
+	if req == nil || req.TimeoutState == nil {
+		t.Fatal("pending request timeout state missing")
+	}
+	expiresAt, _, _ := req.TimeoutState.Snapshot()
+	if expiresAt.Before(before.Add(170 * time.Second)) {
+		t.Fatalf("manual extension did not move expiry near now+180s: before=%s expires=%s", before, expiresAt)
+	}
+
+	select {
+	case msg := <-client.SendChan:
+		if msg.Cmd != "RequestTimeoutUpdated" {
+			t.Fatalf("expected RequestTimeoutUpdated, got %q", msg.Cmd)
+		}
+		notification := msg.RequestTimeoutUpdatedNotification
+		if notification == nil {
+			t.Fatal("RequestTimeoutUpdated payload missing")
+		}
+		if notification.RequestId != "req-manual" || notification.MessageType != "AskQuestion" {
+			t.Fatalf("unexpected notification identity: %+v", notification)
+		}
+		if !notification.ManualExtension || notification.LastExtensionSeconds != 180 {
+			t.Fatalf("manual extension metadata incorrect: %+v", notification)
+		}
+		if notification.ExpiresAt != req.TimeoutState.ExpiresAtUnixMilli() {
+			t.Fatalf("broadcast expiry %d does not match authoritative state %d",
+				notification.ExpiresAt, req.TimeoutState.ExpiresAtUnixMilli())
+		}
+	case <-time.After(time.Second):
+		t.Fatal("manual extension must broadcast the updated expiry")
+	}
+}
+
+// TestManualExtensionIsNotShortenedByActivity ensures the server never moves
+// the expiry backwards: once the user explicitly extended the deadline, normal
+// typing activity with a much shorter original timeout must not reduce it.
+func TestManualExtensionIsNotShortenedByActivity(t *testing.T) {
+	broadcaster := NewBroadcaster()
+	client := NewWebClient("client-no-shorten")
+	client.SetToken("token-no-shorten")
+
+	resetChan := pendingAskQuestionForTimeout(t, broadcaster, client, "req-no-shorten", "token-no-shorten", 1)
+
+	if !broadcaster.ExtendRequestTimeout("req-no-shorten", "token-no-shorten", 900) {
+		t.Fatal("manual extension rejected")
+	}
+	drainReset(resetChan)
+
+	broadcaster.mu.RLock()
+	req := broadcaster.pendingRequests["req-no-shorten"]
+	broadcaster.mu.RUnlock()
+	extendedExpiry, _, _ := req.TimeoutState.Snapshot()
+
+	// 原 timeout 只有 1 秒；若普通活动错误地“重置为完整原 timeout”，截止时间
+	// 会被缩回到近处。正确行为是保持更晚的手动续期截止时间。
+	if !broadcaster.ResetRequestTimeout("req-no-shorten", "token-no-shorten") {
+		t.Fatal("activity reset rejected")
+	}
+	if drainReset(resetChan) {
+		t.Fatal("activity that does not move the expiry forward must not wake the RPC")
+	}
+	currentExpiry, _, _ := req.TimeoutState.Snapshot()
+	if !currentExpiry.Equal(extendedExpiry) {
+		t.Fatalf("activity shortened expiry: extended=%s current=%s", extendedExpiry, currentExpiry)
+	}
+
+	// 清掉手动续期广播，避免影响其他断言/测试进程日志。
+	select {
+	case <-client.SendChan:
+	case <-time.After(time.Second):
+		t.Fatal("expected manual extension broadcast")
 	}
 }

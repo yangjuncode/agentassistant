@@ -159,7 +159,7 @@ public  final class McpWorkReportRequest extends
   private int timeout_;
   /**
    * <pre>
-   * inactivity timeout in seconds, default is 600s. The timer restarts
+   * inactivity timeout in seconds, default is 300s. The timer restarts
    * whenever the user is active on this request (see ResetTimeoutRequest).
    * </pre>
    *
@@ -172,7 +172,7 @@ public  final class McpWorkReportRequest extends
   }
   /**
    * <pre>
-   * inactivity timeout in seconds, default is 600s. The timer restarts
+   * inactivity timeout in seconds, default is 300s. The timer restarts
    * whenever the user is active on this request (see ResetTimeoutRequest).
    * </pre>
    *
@@ -185,7 +185,7 @@ public  final class McpWorkReportRequest extends
   }
   /**
    * <pre>
-   * inactivity timeout in seconds, default is 600s. The timer restarts
+   * inactivity timeout in seconds, default is 300s. The timer restarts
    * whenever the user is active on this request (see ResetTimeoutRequest).
    * </pre>
    *
@@ -644,7 +644,7 @@ public  final class McpWorkReportRequest extends
 
     /**
      * <pre>
-     * inactivity timeout in seconds, default is 600s. The timer restarts
+     * inactivity timeout in seconds, default is 300s. The timer restarts
      * whenever the user is active on this request (see ResetTimeoutRequest).
      * </pre>
      *
@@ -657,7 +657,7 @@ public  final class McpWorkReportRequest extends
     }
     /**
      * <pre>
-     * inactivity timeout in seconds, default is 600s. The timer restarts
+     * inactivity timeout in seconds, default is 300s. The timer restarts
      * whenever the user is active on this request (see ResetTimeoutRequest).
      * </pre>
      *
@@ -672,7 +672,7 @@ public  final class McpWorkReportRequest extends
     }
     /**
      * <pre>
-     * inactivity timeout in seconds, default is 600s. The timer restarts
+     * inactivity timeout in seconds, default is 300s. The timer restarts
      * whenever the user is active on this request (see ResetTimeoutRequest).
      * </pre>
      *

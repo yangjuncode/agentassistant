@@ -101,6 +101,8 @@ message AskQuestionRequest {
   int64 Timestamp = 4;
   // initiator (mcp process) session id, used for liveness tracking
   string SessionId = 5;
+  // 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+  int64 ExpiresAt = 6;
 }
 
 message AskQuestionResponse {
@@ -116,7 +118,7 @@ message McpWorkReportRequest {
   string ProjectDirectory = 1;
   // ai agent's work report summary
   string Summary = 2;
-  // inactivity timeout in seconds, default is 600s. The timer restarts
+  // inactivity timeout in seconds, default is 300s. The timer restarts
   // whenever the user is active on this request (see ResetTimeoutRequest).
   int32 Timeout = 3;
   // the AI agent/client name that is calling this tool (e.g., Antigravity,
@@ -140,6 +142,8 @@ message WorkReportRequest {
   int64 Timestamp = 4;
   // initiator (mcp process) session id, used for liveness tracking
   string SessionId = 5;
+  // 服务器填充的当前自动取消时间（UTC 毫秒时间戳）；MCP 调用方无需设置。
+  int64 ExpiresAt = 6;
 }
 
 message WorkReportResponse {
@@ -203,6 +207,8 @@ message PendingMessage {
   int64 created_at = 4;
   // inactivity timeout in seconds
   int32 timeout = 5;
+  // 当前权威自动取消时间（UTC 毫秒时间戳），会随用户活动或手动续期变化。
+  int64 expires_at = 6;
 }
 
 // GetPendingMessagesResponse represents the response containing all pending
@@ -242,9 +248,8 @@ message McpHeartbeatRequest {
 
 message McpHeartbeatResponse { bool Success = 1; }
 
-// ResetTimeoutRequest represents a request from a client to reset the
-// inactivity timeout of a pending request because the user is actively
-// typing/editing, so the server should not expire the request while they work.
+// ResetTimeoutRequest represents either ordinary user activity (typing/editing)
+// or an explicit manual extension requested through the countdown refresh button.
 //
 // Semantics: the inactivity timer is restarted with the FULL timeout of the
 // request (not the remaining one), i.e. the pending request gets another
@@ -254,6 +259,10 @@ message McpHeartbeatResponse { bool Success = 1; }
 message ResetTimeoutRequest {
   // request id whose inactivity timeout should be restarted
   string RequestId = 1;
+  // 手动续期秒数。0 表示普通用户活动，按请求原始 timeout 重置；
+  // 大于 0 表示用户点击刷新按钮，把倒计时重置为当前时间加该秒数。
+  // 两种续期都不会缩短已有的截止时间，并仍受绝对生存期上限约束。
+  int32 extend_by_seconds = 2;
 }
 
 // ResetTimeoutResponse reports a failed reset attempt. The server only sends
@@ -265,6 +274,26 @@ message ResetTimeoutResponse {
   string RequestId = 1;
   // whether the request was found, owned by this client, and still pending
   bool Success = 2;
+}
+
+// RequestTimeoutUpdatedNotification 表示某个待处理请求的权威自动取消时间
+// 已发生变化。服务器会向同一 token 的所有客户端广播该通知，让倒计时在多端
+// 保持一致。
+message RequestTimeoutUpdatedNotification {
+  // 请求 id
+  string request_id = 1;
+  // 消息类型："AskQuestion" 或 "WorkReport"
+  string message_type = 2;
+  // 当前权威自动取消时间（UTC 毫秒时间戳）
+  int64 expires_at = 3;
+  // 绝对生存期截止时间（UTC 毫秒时间戳），续期不能超过该时间
+  int64 absolute_expires_at = 4;
+  // 请求原始无活动 timeout（秒）
+  int32 inactivity_timeout = 5;
+  // 本次手动续期秒数；普通活动重置为 0
+  int32 last_extension_seconds = 6;
+  // 是否由刷新按钮触发的手动续期
+  bool manual_extension = 7;
 }
 
 // RequestStatusRequest asks the server whether a request is still pending.
@@ -457,6 +486,7 @@ message WebsocketMessage {
   // ResetTimeout: reset inactivity timeout of a pending request (client
   //   activity); the server replies with ResetTimeoutResponse only on failure
   // ResetTimeoutResponse: sent only when a ResetTimeout could not be applied
+  // RequestTimeoutUpdated: notification that the authoritative expiry changed
   string Cmd = 1;
 
   // ask question
@@ -521,6 +551,9 @@ message WebsocketMessage {
 
   // reset timeout response
   ResetTimeoutResponse ResetTimeoutResponse = 30;
+
+  // request timeout updated notification
+  RequestTimeoutUpdatedNotification RequestTimeoutUpdatedNotification = 31;
 
   // str param
   string StrParam = 12;
