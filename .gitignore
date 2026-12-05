@@ -43,3 +43,4 @@ cmd/agentassistant-srv/agentassistant-srv
 cmd/agentassistant-input/agentassistant-input
 
 .tmp/
+.cache/
