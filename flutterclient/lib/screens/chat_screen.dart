@@ -321,12 +321,21 @@ class _ChatScreenState extends State<ChatScreen> {
     final l10n = AppLocalizations.of(context)!;
     // Watch ChatProvider for AppBar updates
     final chatProvider = context.watch<ChatProvider>();
+    // On PC/desktop widths, fold the online users row into the app bar so the
+    // window chrome does not eat two stacked rows.
+    final useCompactHeader = MediaQuery.sizeOf(context).width >= 640;
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 40,
-        titleSpacing: 0,
-        title: const Text(AppConfig.appName),
+        titleSpacing: useCompactHeader ? 12 : 0,
+        centerTitle: !useCompactHeader,
+        title: useCompactHeader
+            ? const OnlineUsersBar(
+                inline: true,
+                fallback: Text(AppConfig.appName),
+              )
+            : const Text(AppConfig.appName),
         actions: [
           const PendingActionsIndicator(),
           IconButton(
@@ -401,8 +410,9 @@ class _ChatScreenState extends State<ChatScreen> {
           // Connection status bar
           const ConnectionStatusBar(),
 
-          // Online users bar
-          const OnlineUsersBar(),
+          // Online users bar (on narrow layouts only; desktop folds it into
+          // the app bar)
+          if (!useCompactHeader) const OnlineUsersBar(),
 
           // Messages list
           Expanded(

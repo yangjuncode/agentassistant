@@ -25,6 +25,23 @@ static gboolean window_delete_event_handler(GtkWidget* widget, GdkEvent* event, 
   return TRUE;
 }
 
+// Shrink the GTK header bar so the desktop window does not waste a tall strip
+// of vertical space on top of the app's own compact toolbar.
+static void apply_compact_header_bar_style() {
+  GtkCssProvider* provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_data(
+      provider,
+      "headerbar { min-height: 24px; padding: 0 6px; }\n"
+      "headerbar button.titlebutton { min-height: 18; min-width: 22px;"
+      " padding: 0 4px; margin: 2px; }\n"
+      "headerbar .title { font-size: 10pt; font-weight: 600; }\n",
+      -1, nullptr);
+  gtk_style_context_add_provider_for_screen(
+      gdk_screen_get_default(), GTK_STYLE_PROVIDER(provider),
+      GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  g_object_unref(provider);
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -49,6 +66,7 @@ static void my_application_activate(GApplication* application) {
   }
 #endif
   if (use_header_bar) {
+    apply_compact_header_bar_style();
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
     gtk_header_bar_set_title(header_bar, "agentassistant-flutter");
@@ -59,36 +77,36 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 1280, 720);
-  
+
   // Set window icon - try current directory first, then executable directory
   const char* icon_filename = "agent-assistant-icon.png";
   GError* error = nullptr;
   GdkPixbuf* icon = nullptr;
-  
+
   // Try loading from current directory first
   icon = gdk_pixbuf_new_from_file(icon_filename, &error);
-  
+
   if (!icon && error) {
     g_clear_error(&error);
-    
+
     // If failed, try loading from executable directory
     char exe_path[PATH_MAX];
     ssize_t len = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
     if (len != -1) {
       exe_path[len] = '\0';
       char* exe_dir = dirname(exe_path);
-      
+
       // Build full path to icon
       char icon_path[PATH_MAX];
       snprintf(icon_path, sizeof(icon_path), "%s/%s", exe_dir, icon_filename);
-      
+
       icon = gdk_pixbuf_new_from_file(icon_path, &error);
       if (icon) {
         g_message("Loaded window icon from: %s", icon_path);
       }
     }
   }
-  
+
   if (icon) {
     gtk_window_set_icon(window, icon);
     g_object_unref(icon);
@@ -98,7 +116,7 @@ static void my_application_activate(GApplication* application) {
     g_warning("Current working directory: %s", getcwd(NULL, 0));
     g_error_free(error);
   }
-  
+
   gtk_widget_show(GTK_WIDGET(window));
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

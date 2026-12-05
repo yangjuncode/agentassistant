@@ -11,9 +11,19 @@ import '../models/display_online_user.dart';
 import '../l10n/app_localizations.dart';
 import 'chat_input_auto_send_controller.dart';
 
-/// Widget that displays online users in a horizontal bar below the app bar
+/// Widget that displays online users in a horizontal bar below the app bar.
+///
+/// On wide (desktop) layouts it can be rendered [inline] so its content lives
+/// in the app bar instead of occupying a separate row.
 class OnlineUsersBar extends StatelessWidget {
-  const OnlineUsersBar({super.key});
+  /// Render a compact variant that fits inside the app bar.
+  final bool inline;
+
+  /// Widget shown when there is nothing to display in [inline] mode
+  /// (typically the app title).
+  final Widget? fallback;
+
+  const OnlineUsersBar({super.key, this.inline = false, this.fallback});
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +39,23 @@ class OnlineUsersBar extends StatelessWidget {
                 chatProvider.currentClientIdForServer(u.serverId))
             .toList();
 
-        if (!chatProvider.isConnected ||
-            onlineUsers.isEmpty ||
-            chatProvider.isInputFocused ||
-            !chatProvider.isOnlineUsersVisible) {
-          return const SizedBox.shrink();
+        final shouldShow = chatProvider.isConnected &&
+            onlineUsers.isNotEmpty &&
+            chatProvider.isOnlineUsersVisible &&
+            // The standalone bar gets out of the way while typing; the inline
+            // variant lives in the app bar and never needs to hide for that.
+            (inline || !chatProvider.isInputFocused);
+
+        if (!shouldShow) {
+          return inline
+              ? (fallback ?? const SizedBox.shrink())
+              : const SizedBox.shrink();
+        }
+
+        final content = _buildContent(context, chatProvider, l10n, onlineUsers);
+
+        if (inline) {
+          return SizedBox(height: 32, child: content);
         }
 
         return Container(
@@ -52,50 +74,57 @@ class OnlineUsersBar extends StatelessWidget {
               ),
             ),
           ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.people,
-                size: 16,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '(${onlineUsers.length})',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: onlineUsers.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 8),
-                  itemBuilder: (context, index) => Center(
-                    child: _buildUserChip(
-                        context, chatProvider, onlineUsers[index]),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: () => chatProvider.requestOnlineUsersAll(),
-                icon: const Icon(Icons.refresh),
-                iconSize: 16,
-                tooltip: l10n.onlineUsersRefreshTooltip,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 24,
-                  minHeight: 24,
-                ),
-              ),
-            ],
-          ),
+          child: content,
         );
       },
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    ChatProvider chatProvider,
+    AppLocalizations l10n,
+    List<DisplayOnlineUser> onlineUsers,
+  ) {
+    return Row(
+      children: [
+        Icon(
+          Icons.people,
+          size: 16,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          '(${onlineUsers.length})',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: onlineUsers.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => Center(
+              child: _buildUserChip(context, chatProvider, onlineUsers[index]),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          onPressed: () => chatProvider.requestOnlineUsersAll(),
+          icon: const Icon(Icons.refresh),
+          iconSize: 16,
+          tooltip: l10n.onlineUsersRefreshTooltip,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(
+            minWidth: 24,
+            minHeight: 24,
+          ),
+        ),
+      ],
     );
   }
 
