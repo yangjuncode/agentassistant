@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:web_socket_channel/io.dart';
@@ -18,7 +19,14 @@ export 'ws_transport.dart' show WebSocketServiceStatus;
 class WebSocketService extends WsTransport {
   static final Logger _logger = Logger(level: Level.nothing);
 
+  WebSocketService({Duration? connectTimeout})
+      : _connectTimeout = connectTimeout ??
+            const Duration(milliseconds: AppConfig.connectionTimeoutMs);
+
+  final Duration _connectTimeout;
+
   WebSocketChannel? _channel;
+  HttpClient? _httpClient;
   StreamSubscription? _subscription;
   Timer? _reconnectTimer;
   Timer? _heartbeatTimer;
@@ -48,46 +56,54 @@ class WebSocketService extends WsTransport {
     emitStatus(WebSocketServiceStatus.connecting);
 
     // Reset login wait state
-    _loginCompleter = Completer<void>();
+    final loginCompleter = Completer<void>();
+    _loginCompleter = loginCompleter;
     // 建连失败提前返回时该 future 可能无人 await，但 _failLoginIfPending
     // 仍会 completeError；预挂一个 catchError 标记已处理，await 处照常收到错误。
-    _loginCompleter!.future.catchError((_) {});
+    loginCompleter.future.catchError((_) {});
     _loginTimeoutTimer?.cancel();
     _loginTimeoutTimer = Timer(const Duration(seconds: 5), () {
-      if (_loginCompleter != null && !_loginCompleter!.isCompleted) {
-        _loginCompleter!.completeError(
+      if (!loginCompleter.isCompleted) {
+        loginCompleter.completeError(
           TimeoutException('Login timeout', const Duration(seconds: 5)),
         );
       }
     });
 
+    WebSocketChannel? channel;
     try {
       _logger.i('Connecting to WebSocket: $url');
 
       // 走 IOWebSocketChannel 开启协议层 ping：dart:io WebSocket 在
       // ping 后一个间隔内未收到 pong 即判死并关闭连接（goingAway），
       // 与 Android 端 OkHttp 看门狗一致，弱网下快速暴露半开链路。
-      _channel = IOWebSocketChannel.connect(
+      _httpClient = HttpClient();
+      final pending = IOWebSocketChannel.connect(
         Uri.parse(url),
         pingInterval: const Duration(milliseconds: AppConfig.wsPingIntervalMs),
+        customClient: _httpClient,
       );
+      channel = pending;
+      _channel = pending;
 
       // Listen to messages
-      _subscription = _channel!.stream.listen(
+      _subscription = pending.stream.listen(
         _handleMessage,
         onError: _handleError,
         onDone: _handleDisconnection,
       );
 
-      // 等待底层 socket 建连完成；失败时 ready 会带错，在这里抛出由
-      // catch 统一走错误路径，避免 ready 的错误成为未处理异步异常。
-      await _channel!.ready;
+      await pending.ready.timeout(_connectTimeout);
+
+      if (!identical(_channel, pending)) {
+        throw TimeoutException('Connect abandoned', _connectTimeout);
+      }
 
       // Send login message
       await sendUserLogin();
 
       // Wait for login response before marking as connected.
-      await _loginCompleter!.future;
+      await loginCompleter.future;
 
       // Start heartbeat
       _startHeartbeat();
@@ -100,7 +116,13 @@ class WebSocketService extends WsTransport {
 
       _logger.i('WebSocket connected successfully');
     } catch (error) {
+      if (channel != null && !identical(_channel, channel)) {
+        _logger.w('Ignoring superseded connection failure: $error');
+        return;
+      }
+
       _isConnecting = false;
+      _abortConnection();
       _logger.e('WebSocket connection failed: $error');
       emitError('Connection failed: $error');
       emitConnection(false);
@@ -111,6 +133,32 @@ class WebSocketService extends WsTransport {
         _scheduleReconnect();
       }
     }
+  }
+
+  void _abortConnection() {
+    _loginTimeoutTimer?.cancel();
+    _loginTimeoutTimer = null;
+
+    final loginCompleter = _loginCompleter;
+    _loginCompleter = null;
+    if (loginCompleter != null && !loginCompleter.isCompleted) {
+      loginCompleter.completeError(StateError('Connection aborted'));
+    }
+
+    _subscription?.cancel();
+    _subscription = null;
+
+    if (_channel != null) {
+      try {
+        _channel!.sink.close();
+      } catch (error) {
+        _logger.w('Error closing WebSocket channel: $error');
+      }
+      _channel = null;
+    }
+
+    _httpClient?.close(force: true);
+    _httpClient = null;
   }
 
   /// Force reconnection irrespective of current state
@@ -302,15 +350,22 @@ class WebSocketService extends WsTransport {
       }
     }
 
+    _httpClient?.close(force: true);
+
     // Reset all references
     _channel = null;
+    _httpClient = null;
     _subscription = null;
     _reconnectTimer = null;
     _heartbeatTimer = null;
     _loginTimeoutTimer = null;
     _isConnecting = false;
 
+    final loginCompleter = _loginCompleter;
     _loginCompleter = null;
+    if (loginCompleter != null && !loginCompleter.isCompleted) {
+      loginCompleter.completeError(StateError('Connection aborted'));
+    }
 
     _logger.d('WebSocket resources cleaned up');
   }
