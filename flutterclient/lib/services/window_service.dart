@@ -49,7 +49,7 @@ class WindowService {
     window.backgroundColor = Colors.transparent.toNative();
     window.isVisibleInTaskbar = true;
     window.show();
-    window.focus();
+    window.minimize();
   }
 
   /// Initialize the window service for desktop platforms
