@@ -29,6 +29,11 @@ int main(int argc, char** argv) {
   // Suppress "Failed to load module 'appmenu-gtk-module'" warning at environment level
   setenv("GTK_MODULES", "", 1);
 
+  // Prefer X11/XWayland backend by default to avoid GTK3 Wayland keymap FD floods
+  // (Error 109 / ETOOMANYREFS) during rapid synthetic text input (e.g. KWin EIS).
+  // Using overwrite=0 preserves explicit user overrides like GDK_BACKEND=wayland.
+  setenv("GDK_BACKEND", "x11,wayland", 0);
+
   // Set up custom log handler as early as possible
   g_log_set_default_handler(custom_log_handler, nullptr);
 
